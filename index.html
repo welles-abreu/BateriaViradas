@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrumFill Academy — Treinador de Viradas na Bateria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              950: '#090b10',
+              900: '#10141d',
+              800: '#181e2c',
+              700: '#232c40',
+              600: '#323f5b',
+            },
+            electric: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            amber: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090b10;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #10141d; }
+    ::-webkit-scrollbar-thumb { background: #232c40; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* Drum Pad Hit Animation */
+    .drum-piece {
+      transition: transform 0.06s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.08s ease;
+      transform-origin: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .drum-piece.active-hit {
+      transform: scale(1.09);
+      filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.95)) brightness(1.35);
+    }
+    .drum-piece.active-hit-kick {
+      transform: scale(1.07);
+      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.95)) brightness(1.35);
+    }
+    .drum-piece.active-hit-cymbal {
+      transform: scale(1.11) rotate(-3deg);
+      filter: drop-shadow(0 0 22px rgba(250, 204, 21, 1)) brightness(1.4);
+    }
+
+    /* Glow Utilities */
+    .glow-amber { box-shadow: 0 0 20px rgba(245, 158, 11, 0.35); }
+    .glow-electric { box-shadow: 0 0 20px rgba(14, 165, 233, 0.35); }
+    
+    input[type="range"] {
+      accent-color: #f59e0b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-500 selection:text-studio-950">
+
+  <!-- TOP NOTIFICATION TOAST -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       VIEW 1: TELA DE LOGIN (ALUNO & PROFESSOR)
+       ===================================================================== -->
+  <section id="view-login" class="min-h-screen flex flex-col justify-between p-4 sm:p-8 relative overflow-hidden">
+    <!-- Background Studio Decor -->
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-electric-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Header bar -->
+    <div class="max-w-6xl w-full mx-auto flex items-center justify-between z-10">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <svg class="w-6 h-6 text-studio-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" d="M3.6 9h16.8M3.6 15h16.8M12 3v18"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-white">DrumFill <span class="text-amber-400">Academy</span></span>
+          <p class="text-xs text-slate-400">Treinador Interativo de Viradas na Bateria</p>
+        </div>
+      </div>
+      <button onclick="switchLoginTab('teacher')" class="text-xs sm:text-sm font-medium text-slate-400 hover:text-electric-400 transition flex items-center gap-1.5 bg-studio-900/90 border border-studio-700 px-3.5 py-2 rounded-lg">
+        <svg class="w-4 h-4 text-electric-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        Área do Professor (Gestão de Acesso)
+      </button>
+    </div>
+
+    <!-- Main Login Card -->
+    <div class="max-w-md w-full mx-auto my-auto py-8 z-10">
+      <div class="bg-studio-900/95 border border-studio-700 rounded-2xl shadow-2xl p-6 sm:p-8 backdrop-blur-md">
+        
+        <!-- Tabs: Aluno vs Professor -->
+        <div class="grid grid-cols-2 gap-1 p-1 bg-studio-950 rounded-xl mb-6 border border-studio-800">
+          <button id="tab-btn-student" onclick="switchLoginTab('student')" class="py-2.5 text-sm font-bold rounded-lg transition bg-amber-500 text-studio-950 shadow">
+            Acesso do Aluno
+          </button>
+          <button id="tab-btn-teacher" onclick="switchLoginTab('teacher')" class="py-2.5 text-sm font-bold rounded-lg transition text-slate-400 hover:text-white">
+            Professor / Admin
+          </button>
+        </div>
+
+        <!-- FORM ALUNO -->
+        <div id="login-panel-student" class="space-y-5">
+          <div>
+            <h1 class="text-2xl font-extrabold text-white">Bem-vindo ao Estúdio!</h1>
+            <p class="text-sm text-slate-400 mt-1">Entre com seu Código Exclusivo ou Login e Senha para treinar suas viradas.</p>
+          </div>
+
+          <!-- Opção 1: Código de Acesso Exclusivo -->
+          <form onsubmit="handleStudentCodeLogin(event)" class="bg-studio-950/90 border border-studio-700/80 rounded-xl p-4 space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-400">Acesso Rápido por Código Exclusivo</label>
+            <div class="flex gap-2">
+              <input id="input-access-code" type="text" placeholder="Ex: BATERA01" class="w-full bg-studio-900 border border-studio-700 focus:border-amber-400 rounded-lg px-3.5 py-2.5 text-white font-mono uppercase tracking-wider text-sm outline-none transition" />
+              <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-studio-950 font-bold px-4 py-2.5 rounded-lg text-sm transition whitespace-nowrap shadow-lg shadow-amber-500/20">
+                Entrar
+              </button>
+            </div>
+          </form>
+
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-studio-700"></div>
+            <span class="flex-shrink mx-3 text-xs uppercase text-slate-500 font-semibold">OU LOGIN E SENHA</span>
+            <div class="flex-grow border-t border-studio-700"></div>
+          </div>
+
+          <!-- Opção 2: Login e Senha -->
+          <form onsubmit="handleStudentCredentialsLogin(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Usuário / Login</label>
+              <input id="input-student-user" type="text" placeholder="aluno1" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Senha</label>
+              <input id="input-student-pass" type="password" placeholder="••••••" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
+            </div>
+            <button type="submit" class="w-full bg-electric-500 hover:bg-electric-400 text-studio-950 font-bold py-2.5 rounded-lg text-sm transition shadow-lg shadow-electric-500/20">
+              Acessar com Login e Senha
+            </button>
+          </form>
+        </div>
+
+        <!-- FORM PROFESSOR -->
+        <div id="login-panel-teacher" class="space-y-5 hidden">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
+              <span class="text-electric-400">Painel do Professor</span>
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">Gerencie alunos, libere módulos e acompanhe recordes de BPM.</p>
+          </div>
+          <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Login do Professor</label>
+              <input id="input-teacher-user" type="text" placeholder="admin" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Senha Administrativa</label>
+              <input id="input-teacher-pass" type="password" placeholder="•••••••" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
+            </div>
+            <button type="submit" class="w-full bg-electric-500 hover:bg-electric-400 text-studio-950 font-bold py-3 rounded-lg text-sm transition shadow-lg shadow-electric-500/20">
+              Entrar no Painel de Gestão
+            </button>
+          </form>
+        </div>
+
+        <!-- Box de Demonstração (Credenciais para Teste Imediato) -->
+        <div class="mt-6 pt-5 border-t border-studio-800">
+          <div class="bg-studio-950/90 border border-electric-500/30 rounded-xl p-3.5 text-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-electric-400 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-electric-400 animate-pulse"></span>
+                Credenciais de Teste Imediato
+              </span>
+              <span class="text-[11px] text-slate-400">Clique para preencher</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="quickFillDemo('student')" class="text-left p-2 rounded-lg bg-studio-900 hover:bg-studio-800 border border-studio-700 transition group">
+                <div class="font-bold text-amber-400 group-hover:underline">🥁 Aluno Demo</div>
+                <div class="text-slate-300 font-mono text-[11px] mt-0.5">Código: <b>BATERA01</b></div>
+                <div class="text-slate-400 font-mono text-[11px]">Login: <b>aluno1</b> | Senha: <b>123</b></div>
+              </button>
+              <button type="button" onclick="quickFillDemo('teacher')" class="text-left p-2 rounded-lg bg-studio-900 hover:bg-studio-800 border border-studio-700 transition group">
+                <div class="font-bold text-electric-400 group-hover:underline">🎓 Professor Admin</div>
+                <div class="text-slate-300 font-mono text-[11px] mt-0.5">Login: <b>admin</b></div>
+                <div class="text-slate-400 font-mono text-[11px]">Senha: <b>prof123</b></div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="max-w-6xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2 z-10">
+      <span>DrumFill Academy v2.5 — Web Audio Synthesizer & Interactive Drum Score</span>
+      <button onclick="switchLoginTab('teacher')" class="hover:text-electric-400 underline">Área do Professor (Gestão de Acesso)</button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 2: PAINEL DE GESTÃO DO PROFESSOR (/admin)
+       ===================================================================== -->
+  <section id="view-admin" class="min-h-screen flex flex-col hidden bg-studio-950">
+    <!-- Topbar Professor -->
+    <header class="bg-studio-900 border-b border-studio-800 px-4 sm:px-8 py-4 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-electric-500/20 border border-electric-500/40 flex items-center justify-center text-electric-400 font-bold">
+            🎓
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold text-white">Painel de Gestão do Professor</h1>
+            <p class="text-xs text-slate-400">Controle de alunos, liberação dos 10 módulos e acompanhamento de evolução</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="exportDatabaseJSON()" class="bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-600 px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+            <span>⬇️</span> Exportar Backup (JSON)
+          </button>
+          <label class="bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-600 px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <span>⬆️</span> Importar Backup (JSON)
+            <input type="file" accept=".json" onchange="importDatabaseJSON(event)" class="hidden" />
+          </label>
+          <button onclick="logout()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 px-3.5 py-2 rounded-lg text-xs font-bold transition">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-8 flex-1">
+      <!-- Resumo Rápido -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="admin-stats-cards"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna Esquerda: Cadastro de Novo Aluno -->
+        <div class="lg:col-span-4">
+          <div class="bg-studio-900 border border-studio-800 rounded-2xl p-5 space-y-4 sticky top-24">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              Cadastrar Novo Aluno
+            </h2>
+            <form onsubmit="handleCreateStudent(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Nome Completo do Aluno</label>
+                <input id="new-student-name" required type="text" placeholder="Ex: Lucas Batera" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Login</label>
+                  <input id="new-student-login" required type="text" placeholder="lucas" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Senha</label>
+                  <input id="new-student-pass" required type="text" placeholder="1234" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Código de Acesso Exclusivo (Automático)</label>
+                <div class="flex gap-2">
+                  <input id="new-student-code" required type="text" readonly class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm font-mono font-bold text-amber-400" />
+                  <button type="button" onclick="generateNewStudentCodeInput()" class="bg-studio-800 hover:bg-studio-700 px-3 rounded-lg text-xs text-slate-300 border border-studio-700" title="Gerar outro código">
+                    🔄
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-studio-950 font-bold py-2.5 rounded-xl text-sm transition shadow-lg shadow-amber-500/20">
+                + Cadastrar Aluno
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Lista de Alunos & Gestão Detalhada -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-white">Alunos Cadastrados e Desempenho</h2>
+            <span class="text-xs text-slate-400">Clique nos módulos para liberar/bloquear</span>
+          </div>
+          <div id="admin-students-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Detalhes de Exercícios do Aluno -->
+    <div id="modal-student-details" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-studio-800 flex items-center justify-between">
+          <div>
+            <h3 id="modal-student-title" class="text-lg font-extrabold text-white">Relatório de Viradas</h3>
+            <p id="modal-student-subtitle" class="text-xs text-slate-400"></p>
+          </div>
+          <button onclick="closeStudentDetailsModal()" class="text-slate-400 hover:text-white bg-studio-800 px-3 py-1.5 rounded-lg text-sm font-bold">✕ Fechar</button>
+        </div>
+        <div id="modal-student-body" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 3: ESTÚDIO DO ALUNO (TREINADOR DE VIRADAS)
+       ===================================================================== -->
+  <section id="view-student" class="min-h-screen flex flex-col hidden bg-studio-950">
+    <!-- Top Navigation Bar -->
+    <header class="bg-studio-900/95 border-b border-studio-800 px-3 sm:px-6 py-3 sticky top-0 z-30 backdrop-blur-md">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand + Active Student -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-studio-950 font-extrabold shadow">
+            🥁
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-white text-sm sm:text-base">DrumFill <span class="text-amber-400">Academy</span></span>
+              <span id="student-badge-name" class="text-xs bg-studio-800 border border-studio-700 text-electric-400 px-2.5 py-0.5 rounded-full font-semibold"></span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-slate-400 mt-0.5">
+              <span id="student-overall-progress-text">Progresso: 0/100 viradas (0%)</span>
+              <span id="student-medals-bar" class="flex items-center gap-1"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Progress Bar & Logout -->
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex flex-col w-44">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span>DOMÍNIO DO CURSO</span>
+              <span id="student-progress-pct" class="font-mono text-amber-400 font-bold">0%</span>
+            </div>
+            <div class="w-full h-2 bg-studio-950 rounded-full overflow-hidden border border-studio-800">
+              <div id="student-progress-bar-fill" class="h-full bg-gradient-to-r from-electric-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button onclick="logout()" class="bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <div class="max-w-[1600px] w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-5">
+      
+      <!-- SIDEBAR ESQUERDA: SELETOR DE MÓDULOS (1 A 10) E EXERCÍCIOS (1 A 100) -->
+      <aside class="lg:col-span-3 flex flex-col gap-3 bg-studio-900 border border-studio-800 rounded-2xl p-3.5 max-h-[88vh] overflow-hidden">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Escolha o Módulo (1 a 10)</label>
+          <select id="select-module" onchange="onSelectModule(this.value)" class="w-full bg-studio-950 border border-studio-700 focus:border-amber-400 text-white rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold outline-none transition"></select>
+        </div>
+
+        <div id="module-info-banner" class="bg-studio-950/90 border border-studio-800 rounded-xl p-3 text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span id="module-category-badge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] uppercase"></span>
+            <span id="module-completion-badge" class="font-mono text-[11px] text-slate-400">0/10</span>
+          </div>
+          <p id="module-desc-text" class="text-slate-300 text-xs leading-relaxed pt-1"></p>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Viradas do Módulo</span>
+          <span class="text-[10px] text-slate-500">✔ Dominada | BPM Máx</span>
+        </div>
+
+        <!-- Lista de 10 viradas do módulo selecionado -->
+        <div id="fills-list-container" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+      </aside>
+
+      <!-- ÁREA CENTRAL E DIREITA: PLAYER DE PARTITURA + BATERIA INTERATIVA + CONTROLES -->
+      <main class="lg:col-span-9 flex flex-col gap-4">
+        
+        <!-- CABEÇALHO DA VIRADA ATUAL + BOTÃO DE DOMINADA -->
+        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="current-fill-code" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500 text-studio-950">M1 • #01</span>
+              <h2 id="current-fill-title" class="text-lg sm:text-xl font-extrabold text-white">Carregando virada...</h2>
+              <span id="current-fill-length-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-electric-500/20 text-electric-400 border border-electric-500/30 font-semibold"></span>
+            </div>
+            <p id="current-fill-tip" class="text-xs sm:text-sm text-slate-400"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-studio-950 border border-studio-800 rounded-xl px-3.5 py-2 text-right">
+              <div class="text-[10px] uppercase text-slate-400 font-semibold">Seu Recorde</div>
+              <div id="current-fill-best-bpm" class="font-mono text-sm font-extrabold text-electric-400">— BPM</div>
+            </div>
+
+            <button id="btn-mark-mastered" onclick="toggleMasterCurrentFill()" class="px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg">
+              <span>🏆</span>
+              <span id="btn-mark-mastered-text">Marcar Virada como Dominada</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BARRA DE FERRAMENTAS E CONTROLES DE TREINO -->
+        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          
+          <!-- Transporte Principal (Play/Stop + Modo Contexto) -->
+          <div class="md:col-span-5 flex flex-wrap items-center gap-2.5">
+            <button id="btn-play-toggle" onclick="togglePlay()" class="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-400 text-studio-950 font-extrabold px-6 py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/25">
+              <span id="play-icon">▶</span>
+              <span id="play-label">TOCAR</span>
+            </button>
+
+            <!-- Seletor de Modo: Só a Virada vs Contexto Musical (3 Groove + Virada + Crash) -->
+            <div class="flex bg-studio-950 p-1 rounded-xl border border-studio-800">
+              <button id="mode-btn-loop" onclick="setPlayMode('fill_only')" class="px-3 py-2 rounded-lg text-xs font-bold transition bg-electric-500 text-studio-950">
+                🔁 Só a Virada
+              </button>
+              <button id="mode-btn-context" onclick="setPlayMode('musical_context')" class="px-3 py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white" title="Toca 3 compassos de Groove Pop/Rock + Virada + Prato Crash no Tempo 1">
+                🎵 3 Groove + Virada
+              </button>
+            </div>
+          </div>
+
+          <!-- Controle de Andamento (BPM 40 a 150) -->
+          <div class="md:col-span-4 bg-studio-950 border border-studio-800 rounded-xl p-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase text-slate-400">Andamento (BPM)</span>
+              <div class="flex items-center gap-1.5">
+                <span id="bpm-display" class="font-mono text-lg font-extrabold text-amber-400">80</span>
+                <span class="text-xs text-slate-400 font-semibold">BPM</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="adjustBPM(-5)" class="bg-studio-800 hover:bg-studio-700 text-white font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg border border-studio-700">-5</button>
+              <input id="bpm-slider" type="range" min="40" max="150" step="1" value="80" oninput="setBPM(this.value)" class="w-full cursor-pointer" />
+              <button onclick="adjustBPM(5)" class="bg-studio-800 hover:bg-studio-700 text-white font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg border border-studio-700">+5</button>
+            </div>
+          </div>
+
+          <!-- Toggles de Treino: Speed Trainer, Count-in, Metrônomo, Manulação, Contagem -->
+          <div class="md:col-span-3 grid grid-cols-2 gap-1.5 text-xs">
+            <button id="toggle-speed-trainer" onclick="toggleOption('speedTrainer')" class="p-2 rounded-lg border text-left font-semibold transition flex items-center justify-between">
+              <span>⚡ Speed +5/4x</span>
+              <span id="badge-speed-trainer" class="text-[10px] font-mono">OFF</span>
+            </button>
+            <button id="toggle-count-in" onclick="toggleOption('countIn')" class="p-2 rounded-lg border text-left font-semibold transition flex items-center justify-between">
+              <span>⏱️ Count-In</span>
+              <span id="badge-count-in" class="text-[10px] font-mono">ON</span>
+            </button>
+            <button id="toggle-metronome" onclick="toggleOption('metronome')" class="p-2 rounded-lg border text-left font-semibold transition flex items-center justify-between">
+              <span>🔔 Clique</span>
+              <span id="badge-metronome" class="text-[10px] font-mono">ON</span>
+            </button>
+            <button id="toggle-sticking" onclick="toggleOption('showSticking')" class="p-2 rounded-lg border text-left font-semibold transition flex items-center justify-between">
+              <span>👐 Manulação</span>
+              <span id="badge-sticking" class="text-[10px] font-mono">ON</span>
+            </button>
+            <button id="toggle-counting" onclick="toggleOption('showCounting')" class="p-2 rounded-lg border text-left font-semibold transition flex items-center justify-between col-span-2">
+              <span>🔢 Contagem (1 e & a)</span>
+              <span id="badge-counting" class="text-[10px] font-mono">ON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PAINEL DE PARTITURA DINÂMICA ANIMADA (SVG) -->
+        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                Partitura Dinâmica Sincronizada
+              </span>
+              <span id="live-status-pill" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-studio-950 border border-studio-700 text-slate-400">
+                Pronto para tocar
+              </span>
+            </div>
+
+            <!-- Legenda do Pentagrama -->
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></span> Prato Crash/Chimbal</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Caixa (Snare)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Tom 1 / Tom 2 / Surdo</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Bumbo (Kick)</span>
+            </div>
+          </div>
+
+          <!-- Container da Partitura SVG com Playhead Luminoso -->
+          <div class="relative w-full bg-studio-950 border border-studio-800 rounded-xl overflow-x-auto">
+            <svg id="score-svg" viewBox="0 0 1100 285" class="w-full min-w-[780px] h-[250px] sm:h-[280px] select-none"></svg>
+          </div>
+        </div>
+
+        <!-- BATERIA VISUAL INTERATIVA (MINI-KIT ANIMADO VISTO DE CIMA) + DICAS PEDAGÓGICAS -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          
+          <!-- Mini-Kit Interativo -->
+          <div class="xl:col-span-7 bg-studio-900 border border-studio-800 rounded-2xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                🥁 Bateria Visual Interativa (Clique nas peças ou acompanhe a virada)
+              </span>
+              <span id="last-hit-indicator" class="font-mono text-xs text-amber-400 font-bold">Toque em um tambor</span>
+            </div>
+
+            <div class="flex-1 bg-studio-950 border border-studio-800 rounded-xl p-2 flex items-center justify-center">
+              <svg id="drumkit-svg" viewBox="0 0 680 320" class="w-full max-w-[640px] h-auto">
+                <defs>
+                  <radialGradient id="gradDrumHead" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#334155" />
+                    <stop offset="75%" stop-color="#1e293b" />
+                    <stop offset="100%" stop-color="#0f172a" />
+                  </radialGradient>
+                  <radialGradient id="gradSnareHead" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#475569" />
+                    <stop offset="70%" stop-color="#1e293b" />
+                    <stop offset="100%" stop-color="#0f172a" />
+                  </radialGradient>
+                  <radialGradient id="gradCymbal" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fde047" />
+                    <stop offset="60%" stop-color="#eab308" />
+                    <stop offset="100%" stop-color="#a16207" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Tapete de Bateria -->
+                <rect x="40" y="20" width="600" height="285" rx="28" fill="#111827" stroke="#1f2937" stroke-width="3"/>
+
+                <!-- BUMBO (KICK) - Centro-Fundo -->
+                <g id="kit-piece-kick" class="drum-piece" onclick="triggerManualDrumHit('kick')">
+                  <rect x="275" y="34" width="130" height="82" rx="14" fill="#0c4a6e" stroke="#38bdf8" stroke-width="4"/>
+                  <rect x="288" y="44" width="104" height="62" rx="8" fill="#082f49" stroke="#0284c7" stroke-width="2"/>
+                  <rect x="328" y="116" width="24" height="32" rx="4" fill="#475569"/>
+                  <text x="340" y="80" text-anchor="middle" fill="#e0f2fe" font-size="14" font-weight="800">BUMBO (P)</text>
+                  <text x="340" y="97" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="JetBrains Mono">KICK</text>
+                </g>
+
+                <!-- TOM 1 (HIGH TOM) -->
+                <g id="kit-piece-tom1" class="drum-piece" onclick="triggerManualDrumHit('tom1')">
+                  <circle cx="265" cy="142" r="48" fill="url(#gradDrumHead)" stroke="#10b981" stroke-width="5"/>
+                  <circle cx="265" cy="142" r="32" fill="none" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <text x="265" y="140" text-anchor="middle" fill="#d1fae5" font-size="13" font-weight="800">TOM 1</text>
+                  <text x="265" y="156" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="JetBrains Mono">Agudo</text>
+                </g>
+
+                <!-- TOM 2 (MID TOM) -->
+                <g id="kit-piece-tom2" class="drum-piece" onclick="triggerManualDrumHit('tom2')">
+                  <circle cx="405" cy="142" r="53" fill="url(#gradDrumHead)" stroke="#34d399" stroke-width="5"/>
+                  <circle cx="405" cy="142" r="36" fill="none" stroke="#34d399" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <text x="405" y="140" text-anchor="middle" fill="#d1fae5" font-size="13" font-weight="800">TOM 2</text>
+                  <text x="405" y="156" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="JetBrains Mono">Médio</text>
+                </g>
+
+                <!-- CAIXA (SNARE) -->
+                <g id="kit-piece-snare" class="drum-piece" onclick="triggerManualDrumHit('snare')">
+                  <circle cx="215" cy="235" r="58" fill="url(#gradSnareHead)" stroke="#f59e0b" stroke-width="6"/>
+                  <circle cx="215" cy="235" r="40" fill="none" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 3"/>
+                  <text x="215" y="232" text-anchor="middle" fill="#fef3c7" font-size="15" font-weight="800">CAIXA</text>
+                  <text x="215" y="250" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="JetBrains Mono">SNARE</text>
+                </g>
+
+                <!-- SURDO (FLOOR TOM) -->
+                <g id="kit-piece-floor" class="drum-piece" onclick="triggerManualDrumHit('floor')">
+                  <circle cx="485" cy="235" r="64" fill="url(#gradDrumHead)" stroke="#059669" stroke-width="6"/>
+                  <circle cx="485" cy="235" r="45" fill="none" stroke="#10b981" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 3"/>
+                  <text x="485" y="232" text-anchor="middle" fill="#d1fae5" font-size="15" font-weight="800">SURDO</text>
+                  <text x="485" y="250" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="JetBrains Mono">FLOOR TOM</text>
+                </g>
+
+                <!-- CHIMBAL (HI-HAT) -->
+                <g id="kit-piece-hihat" class="drum-piece" onclick="triggerManualDrumHit('hihat')">
+                  <circle cx="105" cy="195" r="46" fill="url(#gradCymbal)" stroke="#fef08a" stroke-width="3"/>
+                  <circle cx="105" cy="195" r="8" fill="#422006"/>
+                  <text x="105" y="192" text-anchor="middle" fill="#422006" font-size="12" font-weight="900">CHIMBAL</text>
+                  <text x="105" y="207" text-anchor="middle" fill="#422006" font-size="9" font-weight="700">HI-HAT</text>
+                </g>
+
+                <!-- PRATO DE ATAQUE (CRASH) -->
+                <g id="kit-piece-crash" class="drum-piece" onclick="triggerManualDrumHit('crash')">
+                  <circle cx="145" cy="78" r="52" fill="url(#gradCymbal)" stroke="#fef08a" stroke-width="3.5"/>
+                  <circle cx="145" cy="78" r="28" fill="none" stroke="#713f12" stroke-opacity="0.4" stroke-width="1.5"/>
+                  <circle cx="145" cy="78" r="9" fill="#422006"/>
+                  <text x="145" y="74" text-anchor="middle" fill="#422006" font-size="13" font-weight="900">CRASH</text>
+                  <text x="145" y="90" text-anchor="middle" fill="#422006" font-size="9" font-weight="700">ATAQUE</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Painel de Orientação Técnica & Conquistas do Aluno -->
+          <div class="xl:col-span-5 bg-studio-900 border border-studio-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Guia de Execução e Manulação</h3>
+                <span id="speed-trainer-counter" class="text-[11px] font-mono text-electric-400 bg-electric-500/10 border border-electric-500/30 px-2 py-0.5 rounded hidden">
+                  Ciclo: 1/4
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-studio-950 border border-studio-800 rounded-xl p-2.5">
+                  <div class="text-base font-extrabold text-amber-400 font-mono">D</div>
+                  <div class="text-[11px] text-slate-300 font-semibold">Mão Direita</div>
+                </div>
+                <div class="bg-studio-950 border border-studio-800 rounded-xl p-2.5">
+                  <div class="text-base font-extrabold text-electric-400 font-mono">E</div>
+                  <div class="text-[11px] text-slate-300 font-semibold">Mão Esquerda</div>
+                </div>
+                <div class="bg-studio-950 border border-studio-800 rounded-xl p-2.5">
+                  <div class="text-base font-extrabold text-sky-400 font-mono">P</div>
+                  <div class="text-[11px] text-slate-300 font-semibold">Pé (Bumbo)</div>
+                </div>
+              </div>
+
+              <!-- Resumo textual passo a passo das notas da virada -->
+              <div class="bg-studio-950 border border-studio-800 rounded-xl p-3 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Sequência Rítmica Desta Virada:</div>
+                <div id="fill-step-breakdown" class="text-xs font-mono text-slate-200 leading-relaxed max-h-28 overflow-y-auto"></div>
+              </div>
+            </div>
+
+            <!-- Quadro de Medalhas por Módulo -->
+            <div class="bg-studio-950 border border-studio-800 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-slate-400">🏅 Medalhas de Módulos Concluídos</span>
+                <span class="text-[10px] text-slate-500">10/10 viradas = Medalha</span>
+              </div>
+              <div id="medals-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       JAVASCRIPT: BANCO DE DADOS DE 100 VIRADAS, ÁUDIO SINTETIZADO E UI
+       ===================================================================== -->
+  <script>
+    /*************************************************************************
+     * 1. DEFINIÇÃO DOS 10 MÓDULOS PEDAGÓGICOS
+     *************************************************************************/
+    const MODULES_META = [
+      { id: 1, category: 'Viradas Curtas', beats: 2, title: 'Módulo 1 — Caixa Básica (Semínimas e Colcheias)', desc: 'Viradas curtas de 1 e 2 tempos focadas no controle de Caixa em semínimas e colcheias.' },
+      { id: 2, category: 'Viradas Curtas', beats: 2, title: 'Módulo 2 — Colcheias pelos Tambores (2 Tempos)', desc: 'Movimentação fluida de colcheias distribuídas entre Caixa, Tom 1, Tom 2 e Surdo.' },
+      { id: 3, category: 'Viradas Curtas', beats: 2, title: 'Módulo 3 — Introdução às Semicolcheias (1 e 2 Tempos)', desc: 'Grupos de 4 notas por tempo (1 e & a) na Caixa e Tons com manulação alternada D-E-D-E.' },
+      { id: 4, category: 'Viradas Curtas', beats: 2, title: 'Módulo 4 — Colcheias + Semicolcheias (2 Tempos)', desc: 'Combinações clássicas misturando colcheias e semicolcheias nos 2 últimos tempos do compasso.' },
+      { id: 5, category: 'Viradas Médias', beats: 4, title: 'Módulo 5 — 1 Compasso em Colcheias pelo Kit (4 Tempos)', desc: 'Viradas de 4 tempos inteiros em colcheias explorando toda a bateria.' },
+      { id: 6, category: 'Viradas Médias', beats: 4, title: 'Módulo 6 — Descidas Clássicas em Semicolcheias (4 Tempos)', desc: 'Frases completas de 1 compasso em semicolcheias descendo pela Caixa, Tom 1, Tom 2 e Surdo.' },
+      { id: 7, category: 'Viradas Médias', beats: 4, title: 'Módulo 7 — Pausas Estratégicas e Acentuações (4 Tempos)', desc: 'Viradas de 1 compasso com respiros (pausas) e notas acentuadas para criar musicalidade.' },
+      { id: 8, category: 'Viradas Médias', beats: 4, title: 'Módulo 8 — Viradas Lineares com Bumbo (4 Tempos)', desc: 'Frases lineares fáceis intercalando mãos (D/E) e Bumbo (P) sem sobreposição.' },
+      { id: 9, category: 'Viradas Longas', beats: 8, title: 'Módulo 9 — 2 Compassos de Dinâmica e Crescendo (8 Tempos)', desc: 'Viradas longas de 8 tempos construindo tensão entre Caixa, Tons e Surdo.' },
+      { id: 10, category: 'Viradas Longas', beats: 8, title: 'Módulo 10 — Viradas Show / Finalização (8 Tempos + Crash)', desc: 'Grandes viradas de 2 compassos combinando colcheias, semicolcheias, bumbo e finalização.' }
+    ];
+
+    // Helper para criar nota de forma legível:
+    // s: índice de semicolcheia dentro da virada (0..7 para 2 tempos, 0..15 para 4 tempos, 0..31 para 8 tempos)
+    // p: peça ('snare', 'tom1', 'tom2', 'floor', 'kick', 'hihat', 'crash')
+    // h: manulação ('D', 'E', 'P')
+    // d: duração visual (4 = semínima, 2 = colcheia, 1 = semicolcheia)
+    // a: acento opcional (true/false)
+    const n = (s, p, h, d = 1, a = false) => ({ sub: s, piece: p, hand: h, dur: d, accent: a });
+
+    /*************************************************************************
+     * BANCO DE DADOS COMPLETO E EXPLÍCITO COM AS 100 VIRADAS REAIS
+     * (40 Curtas = 2 tempos [8 subdivisões], 40 Médias = 4 tempos [16 subdivisões],
+     *  20 Longas = 8 tempos [32 subdivisões])
+     * Em todas as viradas curtas (2 tempos), os tempos são os tempos 3 e 4 do compasso.
+     *************************************************************************/
+    const ALL_100_FILLS = [
+      // ================= MÓDULO 1: Viradas Curtas (10 exercícios) - Semínimas e Colcheias na Caixa =================
+      { id: 1, module: 1, order: 1, title: 'Golpe Único no Tempo 4', beats: 2, tip: 'Toque apenas o tempo 4 firme na Caixa com a mão direita (D).',
+        notes: [ n(4,'snare','D',4,true) ] },
+      { id: 2, module: 1, order: 2, title: 'Duas Semínimas na Caixa (Tempos 3 e 4)', beats: 2, tip: 'Mantenha o pulso firme nos tempos 3 e 4 alternando D e E.',
+        notes: [ n(0,'snare','D',4), n(4,'snare','E',4) ] },
+      { id: 3, module: 1, order: 3, title: 'Duas Colcheias no Tempo 4 (4 &)', beats: 2, tip: 'Espere o tempo 3 em silêncio e ataque "4 &" na Caixa (D E).',
+        notes: [ n(4,'snare','D',2), n(6,'snare','E',2) ] },
+      { id: 4, module: 1, order: 4, title: 'Colcheias no Tempo 3 + Semínima no 4', beats: 2, tip: 'Conte "3 & 4" na Caixa com manulação D E D.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'snare','D',4,true) ] },
+      { id: 5, module: 1, order: 5, title: 'Semínima no 3 + Duas Colcheias no 4', beats: 2, tip: 'Conte "3, 4 &" na Caixa mantendo a precisão rítmica.',
+        notes: [ n(0,'snare','D',4), n(4,'snare','E',2), n(6,'snare','D',2) ] },
+      { id: 6, module: 1, order: 6, title: 'Quatro Colcheias na Caixa (3 & 4 &)', beats: 2, tip: 'Clássica entrada de música em colcheias alternadas D E D E.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'snare','D',2), n(6,'snare','E',2) ] },
+      { id: 7, module: 1, order: 7, title: 'Quatro Colcheias com Mão Dominante (D D D D)', beats: 2, tip: 'Treine a regularidade de uma única mão nas 4 colcheias.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','D',2), n(4,'snare','D',2), n(6,'snare','D',2) ] },
+      { id: 8, module: 1, order: 8, title: 'Contratempo de Colcheia no "&" do 3 + Tempo 4', beats: 2, tip: 'Sinta a síncope tocando no "&" do 3 e cravando o tempo 4.',
+        notes: [ n(2,'snare','E',2), n(4,'snare','D',4,true) ] },
+      { id: 9, module: 1, order: 9, title: 'Colcheias Acentuando os Contratempos (&)', beats: 2, tip: 'Toque "3 & 4 &" destacando com mais força a mão esquerda nos "&".',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2,true), n(4,'snare','D',2), n(6,'snare','E',2,true) ] },
+      { id: 10, module: 1, order: 10, title: 'Duplo Toque Curto (D D E E) em Colcheias', beats: 2, tip: 'Introdução ao Papa-Mama (toques duplos) em velocidade tranquila.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','D',2), n(4,'snare','E',2), n(6,'snare','E',2) ] },
+
+      // ================= MÓDULO 2: Viradas Curtas (10 exercícios) - Colcheias entre Caixa, Tons e Surdo =================
+      { id: 11, module: 2, order: 1, title: 'Caixa e Surdo em Semínimas (3 e 4)', beats: 2, tip: 'Toque Caixa no tempo 3 (D) e Surdo no tempo 4 (D).',
+        notes: [ n(0,'snare','D',4), n(4,'floor','D',4,true) ] },
+      { id: 12, module: 2, order: 2, title: 'Caixa (3 &) + Tom 1 (4 &)', beats: 2, tip: 'Duas colcheias na Caixa e duas no Tom 1 alternando D-E.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'tom1','D',2), n(6,'tom1','E',2) ] },
+      { id: 13, module: 2, order: 3, title: 'Tom 1 (3 &) + Tom 2 (4 &)', beats: 2, tip: 'Desça dos tons agudos para os médios mantendo o pulso.',
+        notes: [ n(0,'tom1','D',2), n(2,'tom1','E',2), n(4,'tom2','D',2), n(6,'tom2','E',2) ] },
+      { id: 14, module: 2, order: 4, title: 'Tom 2 (3 &) + Surdo (4 &)', beats: 2, tip: 'Finalize a virada com peso grave no Surdo.',
+        notes: [ n(0,'tom2','D',2), n(2,'tom2','E',2), n(4,'floor','D',2), n(6,'floor','E',2) ] },
+      { id: 15, module: 2, order: 5, title: 'Escadinha Completa: 1 Nota por Tambor', beats: 2, tip: 'Toque Caixa -> Tom 1 -> Tom 2 -> Surdo em 4 colcheias.',
+        notes: [ n(0,'snare','D',2), n(2,'tom1','E',2), n(4,'tom2','D',2), n(6,'floor','E',2) ] },
+      { id: 16, module: 2, order: 6, title: 'Subida Invertida: Surdo ao Caixa', beats: 2, tip: 'Comece grave no Surdo e suba até a Caixa (D-E-D-E).',
+        notes: [ n(0,'floor','D',2), n(2,'tom2','E',2), n(4,'tom1','D',2), n(6,'snare','E',2) ] },
+      { id: 17, module: 2, order: 7, title: 'Diálogo Caixa e Surdo Alternados', beats: 2, tip: 'Mão Esquerda fica na Caixa e Direita no Surdo.',
+        notes: [ n(0,'snare','E',2), n(2,'floor','D',2), n(4,'snare','E',2), n(6,'floor','D',2,true) ] },
+      { id: 18, module: 2, order: 8, title: 'Triângulo Caixa -> Tom 1 -> Surdo', beats: 2, tip: 'Duas notas na Caixa, passe pelo Tom 1 e cravar no Surdo.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'tom1','D',2), n(6,'floor','D',2,true) ] },
+      { id: 19, module: 2, order: 9, title: 'Abertura no Tom 1 + Resposta na Caixa', beats: 2, tip: 'Chame a atenção no Tom 1 e responda firme na Caixa.',
+        notes: [ n(0,'tom1','D',2), n(2,'tom1','E',2), n(4,'snare','D',2), n(6,'snare','E',2,true) ] },
+      { id: 20, module: 2, order: 10, title: 'Golpe Duplo Caixa + Surdo Final', beats: 2, tip: 'Toque 3 colcheias (Caixa, Tom 1, Tom 2) e feche no Surdo no "&" do 4.',
+        notes: [ n(0,'snare','D',2), n(2,'tom1','E',2), n(4,'tom2','D',2), n(6,'floor','D',2,true) ] },
+
+      // ================= MÓDULO 3: Viradas Curtas (10 exercícios) - Introdução às Semicolcheias =================
+      { id: 21, module: 3, order: 1, title: '4 Semicolcheias na Caixa no Tempo 4', beats: 2, tip: 'Espere o tempo 3 e toque "4 e & a" (D E D E) na Caixa.',
+        notes: [ n(4,'snare','D',1,true), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1) ] },
+      { id: 22, module: 3, order: 2, title: '4 Semicolcheias no Tempo 3 + Semínima no 4', beats: 2, tip: 'Toque "3 e & a" e crava uma nota forte no tempo 4.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'snare','D',4,true) ] },
+      { id: 23, module: 3, order: 3, title: '8 Semicolcheias Contínuas na Caixa (2 Tempos)', beats: 2, tip: 'Rulo simples de 8 notas (3 e & a 4 e & a) mantendo volume igual.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'snare','D',1), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1) ] },
+      { id: 24, module: 3, order: 4, title: 'Semicolcheias: Caixa (Tempo 3) + Tom 1 (Tempo 4)', beats: 2, tip: '4 notas na Caixa seguidas de 4 notas no Tom 1.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'tom1','D',1), n(7,'tom1','E',1) ] },
+      { id: 25, module: 3, order: 5, title: 'Semicolcheias: Tom 1 (Tempo 3) + Tom 2 (Tempo 4)', beats: 2, tip: 'Movimente os braços com antecedência ao mudar do Tom 1 para o Tom 2.',
+        notes: [ n(0,'tom1','D',1), n(1,'tom1','E',1), n(2,'tom1','D',1), n(3,'tom1','E',1), n(4,'tom2','D',1), n(5,'tom2','E',1), n(6,'tom2','D',1), n(7,'tom2','E',1) ] },
+      { id: 26, module: 3, order: 6, title: 'Semicolcheias: Tom 2 (Tempo 3) + Surdo (Tempo 4)', beats: 2, tip: 'Descida grave excelente para preparar o refrão.',
+        notes: [ n(0,'tom2','D',1), n(1,'tom2','E',1), n(2,'tom2','D',1), n(3,'tom2','E',1), n(4,'floor','D',1), n(5,'floor','E',1), n(6,'floor','D',1), n(7,'floor','E',1) ] },
+      { id: 27, module: 3, order: 7, title: '2 Notas por Tambor: Caixa, Tom 1, Tom 2, Surdo', beats: 2, tip: 'Pares D-E percorrendo os 4 tambores em 2 tempos.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'tom1','D',1), n(3,'tom1','E',1), n(4,'tom2','D',1), n(5,'tom2','E',1), n(6,'floor','D',1), n(7,'floor','E',1) ] },
+      { id: 28, module: 3, order: 8, title: 'Pivô na Caixa com Direita nos Tons', beats: 2, tip: 'Mão Direita visita Tom 1 e Surdo enquanto a Esquerda responde na Caixa.',
+        notes: [ n(0,'tom1','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'floor','D',1,true), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1) ] },
+      { id: 29, module: 3, order: 9, title: 'Semicolcheias com Acento no 3 e no 4', beats: 2, tip: 'Acentue a primeira nota de cada grupo de 4 na Caixa.',
+        notes: [ n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'snare','D',1,true), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1) ] },
+      { id: 30, module: 3, order: 10, title: '4 Semicolcheias na Caixa + Golpe Final no Surdo', beats: 2, tip: 'Rulo rápido no tempo 3 e batida seca no Surdo no tempo 4.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'floor','D',4,true) ] },
+
+      // ================= MÓDULO 4: Viradas Curtas (10 exercícios) - Combinações Colcheias + Semicolcheias =================
+      { id: 31, module: 4, order: 1, title: '2 Colcheias + 4 Semicolcheias na Caixa', beats: 2, tip: 'Conte "3 & 4 e & a": aceleração natural rumo ao tempo 1.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'snare','D',1), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1) ] },
+      { id: 32, module: 4, order: 2, title: '4 Semicolcheias + 2 Colcheias na Caixa', beats: 2, tip: 'Comece rápido no tempo 3 ("3 e & a") e estabilize no 4 ("4 &").',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'snare','D',2), n(6,'snare','E',2) ] },
+      { id: 33, module: 4, order: 3, title: 'Célula Galope (Colcheia + 2 Semicolcheias)', beats: 2, tip: 'Padrão "3 & a 4 & a" clássico do Rock/Pop.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'snare','D',2), n(6,'snare','D',1), n(7,'snare','E',1) ] },
+      { id: 34, module: 4, order: 4, title: 'Galope Invertido (2 Semicolcheias + Colcheia)', beats: 2, tip: 'Conte "3 e & 4 e &" usando manulação D-E-D.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',2), n(4,'snare','D',1), n(5,'snare','E',1), n(6,'snare','D',2) ] },
+      { id: 35, module: 4, order: 5, title: 'Galope nos Tons (Caixa -> Tom 1 -> Surdo)', beats: 2, tip: 'Use as semicolcheias na Caixa e as colcheias nos Tons.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'tom1','D',2), n(4,'snare','D',1), n(5,'snare','E',1), n(6,'floor','D',2,true) ] },
+      { id: 36, module: 4, order: 6, title: '2 Colcheias no Tom 1 + 4 Semicolcheias na Caixa', beats: 2, tip: 'Abra no Tom 1 e feche com pressão na Caixa.',
+        notes: [ n(0,'tom1','D',2), n(2,'tom1','E',2), n(4,'snare','D',1), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1) ] },
+      { id: 37, module: 4, order: 7, title: '4 Semicolcheias na Caixa + 2 Colcheias no Surdo', beats: 2, tip: 'Feche o compasso com duas notas pesadas no Surdo.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1), n(4,'floor','D',2), n(6,'floor','E',2) ] },
+      { id: 38, module: 4, order: 8, title: 'Célula Sincopada (Semicolcheia + Colcheia + Semicolcheia)', beats: 2, tip: 'Padrão "3 e a 4 e a" muito usado no Funk e Pop.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',2), n(3,'snare','D',1), n(4,'tom1','E',1), n(5,'tom2','D',2), n(7,'floor','D',1,true) ] },
+      { id: 39, module: 4, order: 9, title: 'Escadinha Mista (Colcheias no 3 + Semicolcheias no 4)', beats: 2, tip: 'Caixa no tempo 3 e descida rápida pelos tons no tempo 4.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'tom2','D',1), n(7,'floor','E',1) ] },
+      { id: 40, module: 4, order: 10, title: 'Finalização de Módulo: Rulo Curto + Tom 1 e Surdo', beats: 2, tip: 'Combine precisão nas semicolcheias com abertura limpa para os tons.',
+        notes: [ n(0,'snare','D',1), n(1,'snare','E',1), n(2,'tom1','D',1), n(3,'tom1','E',1), n(4,'tom2','D',2), n(6,'floor','D',2,true) ] },
+
+      // ================= MÓDULO 5: Viradas Médias (10 exercícios) - 1 Compasso em Colcheias (4 Tempos) =================
+      { id: 41, module: 5, order: 1, title: '8 Colcheias na Caixa com Crescendo', beats: 4, tip: 'Comece suave no tempo 1 e cresça o volume até o tempo 4.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'snare','D',2), n(6,'snare','E',2), n(8,'snare','D',2), n(10,'snare','E',2), n(12,'snare','D',2,true), n(14,'snare','E',2,true) ] },
+      { id: 42, module: 5, order: 2, title: '2 Colcheias por Tambor (Caixa, Tom 1, Tom 2, Surdo)', beats: 4, tip: 'A virada de 1 compasso mais clássica da bateria: 1 tempo em cada peça.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'tom1','D',2), n(6,'tom1','E',2), n(8,'tom2','D',2), n(10,'tom2','E',2), n(12,'floor','D',2), n(14,'floor','E',2) ] },
+      { id: 43, module: 5, order: 3, title: '4 Colcheias na Caixa + 4 no Surdo', beats: 4, tip: 'Divida o compasso ao meio entre agudo (Caixa) e grave (Surdo).',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'snare','D',2), n(6,'snare','E',2), n(8,'floor','D',2), n(10,'floor','E',2), n(12,'floor','D',2), n(14,'floor','E',2) ] },
+      { id: 44, module: 5, order: 4, title: 'Subida Completa do Surdo para a Caixa', beats: 4, tip: 'Inverta o caminho tradicional começando pelo Surdo no tempo 1.',
+        notes: [ n(0,'floor','D',2), n(2,'floor','E',2), n(4,'tom2','D',2), n(6,'tom2','E',2), n(8,'tom1','D',2), n(10,'tom1','E',2), n(12,'snare','D',2), n(14,'snare','E',2,true) ] },
+      { id: 45, module: 5, order: 5, title: 'Gangorra Caixa & Tons (Alternando a cada Tempo)', beats: 4, tip: 'Volte sempre na Caixa nos tempos 1 e 3.',
+        notes: [ n(0,'snare','D',2), n(2,'snare','E',2), n(4,'tom1','D',2), n(6,'tom1','E',2), n(8,'snare','D',2), n(10,'snare','E',2), n(12,'floor','D',2), n(14,'floor','E',2) ] },
+      { id: 46, module: 5, order: 6, title: 'Melodia de Tons (1 Nota por Tambor x2)', beats: 4, tip: 'Duas voltas completas pelo kit em colcheias.',
+        notes: [ n(0,'snare','D',2), n(2,'tom1','E',2), n(4,'tom2','D',2), n(6,'floor','E',2), n(8,'snare','D',2), n(10,'tom1','E',2), n(12,'tom2','D',2), n(14,'floor','E',2,true) ] },
+      { id: 47, module: 5, order: 7, title: 'Bate-Volta Caixa com Direita Viajando pelo Kit', beats: 4, tip: 'Mão Esquerda fixa na Caixa nos "&" e Direita passeando pelos Tons.',
+        notes: [ n(0,'tom1','D',2), n(2,'snare','E',2), n(4,'tom2','D',2), n(6,'snare','E',2), n(8,'floor','D',2), n(10,'snare','E',2), n(12,'floor','D',2,true), n(14,'snare','E',2,true) ] },
+      { id: 48, module: 5, order: 8, title: 'Tribal no Surdo e Tom 1', beats: 4, tip: 'Sonoridade percussiva alternando Surdo e Tom 1 em colcheias.',
+        notes: [ n(0,'floor','D',2,true), n(2,'tom1','E',2), n(4,'floor','D',2), n(6,'tom1','E',2,true), n(8,'floor','D',2), n(10,'tom1','E',2), n(12,'snare','D',2,true), n(14,'snare','E',2,true) ] },
+      { id: 49, module: 5, order: 9, title: 'Chimbal Aberto/Fechado + Descida de Tons', beats: 4, tip: 'Use o Chimbal no início da frase antes de descer pelos tambores.',
+        notes: [ n(0,'hihat','D',2), n(2,'snare','E',2), n(4,'hihat','D',2), n(6,'snare','E',2), n(8,'tom1','D',2), n(10,'tom2','E',2), n(12,'floor','D',2), n(14,'floor','E',2) ] },
+      { id: 50, module: 5, order: 10, title: 'Rock Clássico: Semínimas Fortes + Colcheias Finais', beats: 4, tip: 'Dois golpes secos nos tempos 1 e 2 e corrida de colcheias no 3 e 4.',
+        notes: [ n(0,'snare','D',4,true), n(4,'tom1','D',4,true), n(8,'tom2','D',2), n(10,'tom2','E',2), n(12,'floor','D',2), n(14,'floor','E',2,true) ] },
+
+      // ================= MÓDULO 6: Viradas Médias (10 exercícios) - 1 Compasso em Semicolcheias =================
+      { id: 51, module: 6, order: 1, title: '16 Semicolcheias na Caixa (Single Stroke Roll)', beats: 4, tip: 'Mantenha os pulsos relaxados durante todas as 16 notas na Caixa.',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'snare','D',1,true), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1),
+          n(8,'snare','D',1,true), n(9,'snare','E',1), n(10,'snare','D',1), n(11,'snare','E',1),
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'snare','D',1), n(15,'snare','E',1)
+        ] },
+      { id: 52, module: 6, order: 2, title: 'A Clássica Descida (4 Notas por Tambor)', beats: 4, tip: '4 na Caixa, 4 no Tom 1, 4 no Tom 2 e 4 no Surdo: essencial em todo estilo!',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'tom1','D',1), n(7,'tom1','E',1),
+          n(8,'tom2','D',1), n(9,'tom2','E',1), n(10,'tom2','D',1), n(11,'tom2','E',1),
+          n(12,'floor','D',1), n(13,'floor','E',1), n(14,'floor','D',1), n(15,'floor','E',1)
+        ] },
+      { id: 53, module: 6, order: 3, title: '8 na Caixa + 4 no Tom 1 + 4 no Surdo', beats: 4, tip: 'Construa metade do compasso na Caixa e abra nos tons nos tempos 3 e 4.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'snare','D',1), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1),
+          n(8,'tom1','D',1), n(9,'tom1','E',1), n(10,'tom1','D',1), n(11,'tom1','E',1),
+          n(12,'floor','D',1), n(13,'floor','E',1), n(14,'floor','D',1), n(15,'floor','E',1)
+        ] },
+      { id: 54, module: 6, order: 4, title: '2 Notas por Tambor em Duas Voltas', beats: 4, tip: 'Desça duas vezes seguidas pelo kit mantendo a precisão.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'tom1','D',1), n(3,'tom1','E',1),
+          n(4,'tom2','D',1), n(5,'tom2','E',1), n(6,'floor','D',1), n(7,'floor','E',1),
+          n(8,'snare','D',1), n(9,'snare','E',1), n(10,'tom1','D',1), n(11,'tom1','E',1),
+          n(12,'tom2','D',1), n(13,'tom2','E',1), n(14,'floor','D',1), n(15,'floor','E',1)
+        ] },
+      { id: 55, module: 6, order: 5, title: 'Pivô de Mão Direita nos Tons + 3 Notas na Caixa', beats: 4, tip: 'A cada cabeça de tempo, a mão Direita toca um tambor diferente.',
+        notes: [
+          n(0,'tom1','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'tom2','D',1,true), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1),
+          n(8,'floor','D',1,true), n(9,'snare','E',1), n(10,'snare','D',1), n(11,'snare','E',1),
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'snare','D',1), n(15,'snare','E',1)
+        ] },
+      { id: 56, module: 6, order: 6, title: 'Subida Completa em Semicolcheias (Surdo -> Caixa)', beats: 4, tip: '4 no Surdo, 4 no Tom 2, 4 no Tom 1 e 4 explosivas na Caixa.',
+        notes: [
+          n(0,'floor','D',1), n(1,'floor','E',1), n(2,'floor','D',1), n(3,'floor','E',1),
+          n(4,'tom2','D',1), n(5,'tom2','E',1), n(6,'tom2','D',1), n(7,'tom2','E',1),
+          n(8,'tom1','D',1), n(9,'tom1','E',1), n(10,'tom1','D',1), n(11,'tom1','E',1),
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'snare','D',1,true), n(15,'snare','E',1)
+        ] },
+      { id: 57, module: 6, order: 7, title: 'Alternância Caixa / Tom a cada 2 Semicolcheias', beats: 4, tip: 'Faça pares D-E na Caixa seguidos de D-E em cada Tom.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'tom1','D',1), n(3,'tom1','E',1),
+          n(4,'snare','D',1), n(5,'snare','E',1), n(6,'tom2','D',1), n(7,'tom2','E',1),
+          n(8,'snare','D',1), n(9,'snare','E',1), n(10,'floor','D',1), n(11,'floor','E',1),
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'floor','D',1,true), n(15,'floor','E',1)
+        ] },
+      { id: 58, module: 6, order: 8, title: 'Paradiddle Simples Aplicado entre Caixa e Tons', beats: 4, tip: 'Manulação D-E-D-D / E-D-E-E (Paradiddle) facilitando a mudança de tambor.',
+        notes: [
+          n(0,'tom1','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','D',1),
+          n(4,'tom2','E',1,true), n(5,'snare','D',1), n(6,'snare','E',1), n(7,'snare','E',1),
+          n(8,'floor','D',1,true), n(9,'snare','E',1), n(10,'snare','D',1), n(11,'snare','D',1),
+          n(12,'snare','E',1,true), n(13,'snare','D',1), n(14,'snare','E',1), n(15,'snare','E',1)
+        ] },
+      { id: 59, module: 6, order: 9, title: 'Varredura Panorâmica (1 Nota por Tambor x4)', beats: 4, tip: 'Alta agilidade: Caixa, Tom 1, Tom 2, Surdo em cada tempo!',
+        notes: [
+          n(0,'snare','D',1), n(1,'tom1','E',1), n(2,'tom2','D',1), n(3,'floor','E',1),
+          n(4,'snare','D',1), n(5,'tom1','E',1), n(6,'tom2','D',1), n(7,'floor','E',1),
+          n(8,'snare','D',1), n(9,'tom1','E',1), n(10,'tom2','D',1), n(11,'floor','E',1),
+          n(12,'snare','D',1), n(13,'tom1','E',1), n(14,'tom2','D',1), n(15,'floor','E',1)
+        ] },
+      { id: 60, module: 6, order: 10, title: 'Explosão Final: 12 Semicolcheias + 2 Golpes Surdo/Caixa', beats: 4, tip: '3 tempos de semicolcheias seguidos de 2 colcheias pesadas no tempo 4.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'tom1','D',1), n(7,'tom1','E',1),
+          n(8,'tom2','D',1), n(9,'tom2','E',1), n(10,'tom2','D',1), n(11,'tom2','E',1),
+          n(12,'floor','D',2,true), n(14,'snare','E',2,true)
+        ] },
+
+      // ================= MÓDULO 7: Viradas Médias (10 exercícios) - Pausas Estratégicas e Acentuações =================
+      { id: 61, module: 7, order: 1, title: 'Respiro no Tempo 2 (Caixa + Pausa + Descida)', beats: 4, tip: 'O silêncio no tempo 2 cria expectativa antes da entrada dos tons.',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          // Pausa no tempo 2 (sub 4..7)
+          n(8,'tom1','D',1), n(9,'tom1','E',1), n(10,'tom2','D',1), n(11,'tom2','E',1),
+          n(12,'floor','D',2,true), n(14,'floor','E',2,true)
+        ] },
+      { id: 62, module: 7, order: 2, title: 'Chamada e Resposta com Pausas nos Tempos 1 e 3', beats: 4, tip: 'Golpe curto no 1 e no 3, com resposta rápida nos tempos 2 e 4.',
+        notes: [
+          n(0,'snare','D',4,true),
+          n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'snare','D',2,true),
+          n(8,'snare','D',4,true),
+          n(12,'tom2','D',1), n(13,'tom2','E',1), n(14,'floor','D',2,true)
+        ] },
+      { id: 63, module: 7, order: 3, title: 'Acentuação em Grupos de 3 (Polirritmia Fácil 3+3+3+3+4)', beats: 4, tip: 'Acentue a cada 3 semicolcheias visitando os tons com a mão ativa.',
+        notes: [
+          n(0,'tom1','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1),
+          n(3,'tom2','E',1,true), n(4,'snare','D',1), n(5,'snare','E',1),
+          n(6,'floor','D',1,true), n(7,'snare','E',1), n(8,'snare','D',1),
+          n(9,'tom1','E',1,true), n(10,'snare','D',1), n(11,'snare','E',1),
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'floor','D',1,true), n(15,'floor','E',1)
+        ] },
+      { id: 64, module: 7, order: 4, title: 'Stop-Time Pop: Ataque no 1 e Entrada no "&" do 3', beats: 4, tip: 'Segure a pausa do tempo 2 até o contratempo do 3.',
+        notes: [
+          n(0,'snare','D',4,true),
+          n(6,'snare','D',1), n(7,'snare','E',1),
+          n(8,'tom1','D',2), n(10,'tom2','E',2),
+          n(12,'floor','D',1), n(13,'floor','E',1), n(14,'snare','D',2,true)
+        ] },
+      { id: 65, module: 7, order: 5, title: 'Padrão "1 e &" (Pausa na 4ª Semicolcheia de Cada Tempo)', beats: 4, tip: 'Toque apenas as 3 primeiras semicolcheias de cada tempo (D-E-D).',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'snare','D',2),
+          n(4,'tom1','D',1,true), n(5,'tom1','E',1), n(6,'tom1','D',2),
+          n(8,'tom2','D',1,true), n(9,'tom2','E',1), n(10,'tom2','D',2),
+          n(12,'floor','D',1,true), n(13,'floor','E',1), n(14,'floor','D',2,true)
+        ] },
+      { id: 66, module: 7, order: 6, title: 'Deslocamento no Contratempo (& a)', beats: 4, tip: 'Deixe a cabeça dos tempos 1 e 2 em colcheia e acelere nos "& a".',
+        notes: [
+          n(0,'snare','D',2), n(2,'tom1','D',1,true), n(3,'tom1','E',1),
+          n(4,'snare','D',2), n(6,'tom2','D',1,true), n(7,'tom2','E',1),
+          n(8,'snare','D',2), n(10,'floor','D',1,true), n(11,'floor','E',1),
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'floor','D',2,true)
+        ] },
+      { id: 67, module: 7, order: 7, title: 'Acentos no "e" e no "a" (Ghost Notes na Caixa)', beats: 4, tip: 'Mão Esquerda acentua e Mão Direita mantém notas fantasmas suaves.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1,true), n(2,'snare','D',1), n(3,'snare','E',1,true),
+          n(4,'snare','D',1), n(5,'tom1','E',1,true), n(6,'snare','D',1), n(7,'tom1','E',1,true),
+          n(8,'snare','D',1), n(9,'tom2','E',1,true), n(10,'snare','D',1), n(11,'tom2','E',1,true),
+          n(12,'floor','D',2,true), n(14,'snare','E',2,true)
+        ] },
+      { id: 68, module: 7, order: 8, title: 'Síncope Funk: Chimbal Aberto + Caixa e Surdo', beats: 4, tip: 'Combine o brilho do Chimbal com pausas curtas e tambores graves.',
+        notes: [
+          n(0,'hihat','D',2,true), n(2,'snare','E',1), n(3,'snare','D',1),
+          n(6,'tom1','D',2),
+          n(8,'tom2','D',1), n(9,'tom2','E',1), n(10,'floor','D',2,true),
+          n(12,'snare','D',2,true), n(14,'floor','D',2,true)
+        ] },
+      { id: 69, module: 7, order: 9, title: 'Explosão no 1 + Silêncio Dramático + Retomada no 4', beats: 4, tip: 'Domine a ansiedade na pausa longa dos tempos 2 e 3!',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'tom1','E',1), n(2,'tom2','D',1), n(3,'floor','E',1,true),
+          // Pausa nos tempos 2 e 3
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'tom1','D',1), n(15,'floor','E',1,true)
+        ] },
+      { id: 70, module: 7, order: 10, title: 'Frase Rítmica de Estúdio (Acentos Cruzados)', beats: 4, tip: 'Feche o Módulo 7 combinando respiro no tempo 2 e acentos nos tons.',
+        notes: [
+          n(0,'snare','D',2,true), n(2,'tom1','E',1), n(3,'snare','D',1),
+          n(6,'tom2','D',2,true),
+          n(8,'floor','D',1,true), n(9,'snare','E',1), n(10,'tom1','D',1,true), n(11,'snare','E',1),
+          n(12,'tom2','D',1,true), n(13,'tom2','E',1), n(14,'floor','D',2,true)
+        ] },
+
+      // ================= MÓDULO 8: Viradas Médias (10 exercícios) - Viradas Lineares com Bumbo (Mãos + Pé) =================
+      { id: 71, module: 8, order: 1, title: 'Linear Básico em Colcheias (Mão + Bumbo)', beats: 4, tip: 'Intercale Tambores (D/E) com o Bumbo (P) a cada colcheia.',
+        notes: [
+          n(0,'snare','D',2), n(2,'kick','P',2),
+          n(4,'tom1','E',2), n(6,'kick','P',2),
+          n(8,'tom2','D',2), n(10,'kick','P',2),
+          n(12,'floor','D',2,true), n(14,'kick','P',2)
+        ] },
+      { id: 72, module: 8, order: 2, title: 'Célula D-E-P-P (2 Mãos + 2 Bumbos Não Simultâneos)', beats: 4, tip: 'Padrão famoso "Mão Direita, Mão Esquerda, Pé, Pé" em semicolcheias.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'kick','P',1), n(3,'kick','P',1),
+          n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'kick','P',1), n(7,'kick','P',1),
+          n(8,'tom2','D',1), n(9,'tom2','E',1), n(10,'kick','P',1), n(11,'kick','P',1),
+          n(12,'floor','D',2,true), n(14,'snare','E',2,true)
+        ] },
+      { id: 73, module: 8, order: 3, title: 'Célula D-E-D-P (3 Mãos + 1 Bumbo)', beats: 4, tip: 'Muito mais fácil para iniciantes: 3 notas em cima e 1 Bumbo fechando cada tempo!',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'kick','P',1),
+          n(4,'tom1','D',1,true), n(5,'tom1','E',1), n(6,'tom1','D',1), n(7,'kick','P',1),
+          n(8,'tom2','D',1,true), n(9,'tom2','E',1), n(10,'tom2','D',1), n(11,'kick','P',1),
+          n(12,'floor','D',1,true), n(13,'floor','E',1), n(14,'floor','D',1), n(15,'kick','P',1)
+        ] },
+      { id: 74, module: 8, order: 4, title: 'Célula Invertida P-D-E-D (Bumbo na Cabeça do Tempo)', beats: 4, tip: 'O Bumbo marca cada tempo (1, 2, 3, 4) e as mãos respondem com 3 notas.',
+        notes: [
+          n(0,'kick','P',1,true), n(1,'snare','D',1), n(2,'snare','E',1), n(3,'snare','D',1),
+          n(4,'kick','P',1,true), n(5,'tom1','D',1), n(6,'tom1','E',1), n(7,'tom1','D',1),
+          n(8,'kick','P',1,true), n(9,'tom2','D',1), n(10,'tom2','E',1), n(11,'tom2','D',1),
+          n(12,'kick','P',1,true), n(13,'floor','D',1), n(14,'floor','E',1), n(15,'snare','D',1,true)
+        ] },
+      { id: 75, module: 8, order: 5, title: 'Linear 2+1 (D-E-P em Colcheia Final)', beats: 4, tip: 'Duas semicolcheias nas mãos + uma colcheia no Bumbo em cada tempo.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'kick','P',2),
+          n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'kick','P',2),
+          n(8,'tom2','D',1), n(9,'tom2','E',1), n(10,'kick','P',2),
+          n(12,'floor','D',1), n(13,'floor','E',1), n(14,'snare','D',2,true)
+        ] },
+      { id: 76, module: 8, order: 6, title: 'Alternância Rápida D-P-E-P (1 Mão, 1 Pé)', beats: 4, tip: 'Coordenação pura: Direita, Pé, Esquerda, Pé percorrendo os tambores.',
+        notes: [
+          n(0,'snare','D',1), n(1,'kick','P',1), n(2,'snare','E',1), n(3,'kick','P',1),
+          n(4,'tom1','D',1), n(5,'kick','P',1), n(6,'tom1','E',1), n(7,'kick','P',1),
+          n(8,'tom2','D',1), n(9,'kick','P',1), n(10,'floor','E',1), n(11,'kick','P',1),
+          n(12,'snare','D',2,true), n(14,'floor','D',2,true)
+        ] },
+      { id: 77, module: 8, order: 7, title: 'Frase Gospel Chop Iniciante (Agrupamento de 3: D-E-P)', beats: 4, tip: 'Cinco grupos de 3 notas (Direita, Esquerda, Bumbo) + 1 Caixa final!',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'tom1','E',1), n(2,'kick','P',1),
+          n(3,'tom2','D',1,true), n(4,'snare','E',1), n(5,'kick','P',1),
+          n(6,'floor','D',1,true), n(7,'snare','E',1), n(8,'kick','P',1),
+          n(9,'tom1','D',1,true), n(10,'tom2','E',1), n(11,'kick','P',1),
+          n(12,'floor','D',1,true), n(13,'snare','E',1), n(14,'kick','P',1),
+          n(15,'snare','D',1,true)
+        ] },
+      { id: 78, module: 8, order: 8, title: 'Escada Linear Caixa -> Tons com Ponte de Bumbo', beats: 4, tip: 'Use o Bumbo na última semicolcheia para dar tempo de mudar de tambor.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'tom1','D',1), n(3,'kick','P',1),
+          n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'tom2','D',1), n(7,'kick','P',1),
+          n(8,'tom2','D',1), n(9,'tom2','E',1), n(10,'floor','D',1), n(11,'kick','P',1),
+          n(12,'floor','D',1,true), n(13,'snare','E',1), n(14,'snare','D',2,true)
+        ] },
+      { id: 79, module: 8, order: 9, title: 'Linear Rock Pesado (Surdo + Caixa + Bumbo)', beats: 4, tip: 'Sonoridade poderosa focada nas peças graves da bateria.',
+        notes: [
+          n(0,'floor','D',1,true), n(1,'snare','E',1), n(2,'kick','P',2),
+          n(4,'floor','D',1,true), n(5,'snare','E',1), n(6,'kick','P',2),
+          n(8,'tom1','D',1), n(9,'snare','E',1), n(10,'tom2','D',1), n(11,'kick','P',1),
+          n(12,'floor','D',1,true), n(13,'snare','E',1), n(14,'floor','D',2,true)
+        ] },
+      { id: 80, module: 8, order: 10, title: 'Combo Linear Completo de 1 Compasso', beats: 4, tip: 'Feche as 40 viradas médias unindo velocidade, tons e bumbo linear.',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'tom1','D',1), n(3,'kick','P',1),
+          n(4,'tom2','D',1,true), n(5,'snare','E',1), n(6,'floor','D',1), n(7,'kick','P',1),
+          n(8,'snare','D',1), n(9,'tom1','E',1), n(10,'tom2','D',1), n(11,'floor','E',1),
+          n(12,'kick','P',1), n(13,'snare','D',1), n(14,'snare','E',1), n(15,'snare','D',1,true)
+        ] },
+
+      // ================= MÓDULO 9: Viradas Longas (10 exercícios) - 2 Compassos (8 Tempos) Dinâmica e Crescendo =================
+      { id: 81, module: 9, order: 1, title: 'Crescendo Épico de 2 Compassos em Colcheias (Caixa + Surdo)', beats: 8, tip: 'Toque os 2 compassos crescendo gradualmente até explodir no tempo 8.',
+        notes: [
+          // Compasso 1 (sub 0..15)
+          n(0,'snare','D',2), n(2,'floor','D',2), n(4,'snare','E',2), n(6,'floor','D',2),
+          n(8,'snare','E',2), n(10,'floor','D',2), n(12,'snare','E',2), n(14,'floor','D',2),
+          // Compasso 2 (sub 16..31)
+          n(16,'snare','E',2,true), n(18,'floor','D',2,true), n(20,'snare','E',2,true), n(22,'floor','D',2,true),
+          n(24,'snare','D',1,true), n(25,'snare','E',1), n(26,'tom1','D',1), n(27,'tom1','E',1),
+          n(28,'tom2','D',1,true), n(29,'tom2','E',1), n(30,'floor','D',1,true), n(31,'floor','E',1,true)
+        ] },
+      { id: 82, module: 9, order: 2, title: 'Jornada de 8 Tempos: Colcheias no 1º Compasso + Semicolcheias no 2º', beats: 8, tip: 'Construa a base em colcheias nos primeiros 4 tempos e dobre a velocidade no 2º compasso.',
+        notes: [
+          n(0,'snare','D',2), n(2,'snare','E',2), n(4,'tom1','D',2), n(6,'tom1','E',2),
+          n(8,'tom2','D',2), n(10,'tom2','E',2), n(12,'floor','D',2), n(14,'floor','E',2),
+          n(16,'snare','D',1), n(17,'snare','E',1), n(18,'snare','D',1), n(19,'snare','E',1),
+          n(20,'tom1','D',1), n(21,'tom1','E',1), n(22,'tom1','D',1), n(23,'tom1','E',1),
+          n(24,'tom2','D',1), n(25,'tom2','E',1), n(26,'tom2','D',1), n(27,'tom2','E',1),
+          n(28,'floor','D',1,true), n(29,'floor','E',1), n(30,'floor','D',1,true), n(31,'floor','E',1,true)
+        ] },
+      { id: 83, module: 9, order: 3, title: 'Onda Dinâmica (Ida e Volta Pelos Tambores em 8 Tempos)', beats: 8, tip: 'Desça até o Surdo no 1º compasso e suba de volta até a Caixa no 2º compasso.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',2),
+          n(4,'tom1','D',1), n(5,'tom1','E',1), n(6,'tom1','D',2),
+          n(8,'tom2','D',1), n(9,'tom2','E',1), n(10,'tom2','D',2),
+          n(12,'floor','D',1), n(13,'floor','E',1), n(14,'floor','D',2,true),
+          n(16,'floor','D',1), n(17,'floor','E',1), n(18,'floor','D',2),
+          n(20,'tom2','D',1), n(21,'tom2','E',1), n(22,'tom2','D',2),
+          n(24,'tom1','D',1), n(25,'tom1','E',1), n(26,'tom1','D',2),
+          n(28,'snare','D',1,true), n(29,'snare','E',1), n(30,'snare','D',1,true), n(31,'snare','E',1,true)
+        ] },
+      { id: 84, module: 9, order: 4, title: 'Rulo Longo de Caixa com Acentos Melódicos nos Tons', beats: 8, tip: 'Mantenha o tapete de semicolcheias e leve a mão Direita aos tons nas cabeças de tempo.',
+        notes: [
+          n(0,'tom1','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'snare','D',1), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'snare','E',1),
+          n(8,'tom2','D',1,true), n(9,'snare','E',1), n(10,'snare','D',1), n(11,'snare','E',1),
+          n(12,'snare','D',1), n(13,'snare','E',1), n(14,'snare','D',1), n(15,'snare','E',1),
+          n(16,'floor','D',1,true), n(17,'snare','E',1), n(18,'snare','D',1), n(19,'snare','E',1),
+          n(20,'tom2','D',1,true), n(21,'snare','E',1), n(22,'snare','D',1), n(23,'snare','E',1),
+          n(24,'tom1','D',1,true), n(25,'snare','E',1), n(26,'snare','D',1), n(27,'snare','E',1),
+          n(28,'snare','D',1,true), n(29,'snare','E',1), n(30,'floor','D',2,true)
+        ] },
+      { id: 85, module: 9, order: 5, title: 'Construção Tribal de 2 Compassos (Surdo + Tons)', beats: 8, tip: 'Use o Surdo como pedal rítmico da mão Direita durante a primeira metade.',
+        notes: [
+          n(0,'floor','D',2,true), n(2,'snare','E',2), n(4,'floor','D',2), n(6,'tom1','E',2,true),
+          n(8,'floor','D',2,true), n(10,'snare','E',2), n(12,'floor','D',2), n(14,'tom2','E',2,true),
+          n(16,'floor','D',1,true), n(17,'snare','E',1), n(18,'floor','D',1), n(19,'snare','E',1),
+          n(20,'tom1','D',1,true), n(21,'snare','E',1), n(22,'tom2','D',1), n(23,'snare','E',1),
+          n(24,'floor','D',1,true), n(25,'floor','E',1), n(26,'tom2','D',1), n(27,'tom2','E',1),
+          n(28,'tom1','D',1,true), n(29,'tom1','E',1), n(30,'snare','D',2,true)
+        ] },
+      { id: 86, module: 9, order: 6, title: 'Chamada e Resposta Dupla (Compasso 1 Pergunta, Compasso 2 Responde)', beats: 8, tip: 'Observe as pausas nos tempos 2 e 4 do primeiro compasso antes da corrida final.',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'tom1','D',2,true),
+          n(8,'tom2','D',1,true), n(9,'tom2','E',1), n(10,'floor','D',2,true),
+          n(16,'snare','D',1), n(17,'snare','E',1), n(18,'tom1','D',1), n(19,'tom1','E',1),
+          n(20,'snare','D',1), n(21,'snare','E',1), n(22,'tom2','D',1), n(23,'tom2','E',1),
+          n(24,'snare','D',1), n(25,'snare','E',1), n(26,'floor','D',1), n(27,'floor','E',1),
+          n(28,'snare','D',1,true), n(29,'tom1','E',1), n(30,'tom2','D',1), n(31,'floor','E',1,true)
+        ] },
+      { id: 87, module: 9, order: 7, title: 'Galope Progressivo de 8 Tempos pelo Kit', beats: 8, tip: 'Mantenha a célula "colcheia + 2 semicolcheias" passeando por todos os tambores.',
+        notes: [
+          n(0,'snare','D',2), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'tom1','D',2), n(6,'snare','D',1), n(7,'snare','E',1),
+          n(8,'tom2','D',2), n(10,'snare','D',1), n(11,'snare','E',1),
+          n(12,'floor','D',2,true), n(14,'snare','D',1), n(15,'snare','E',1),
+          n(16,'snare','D',2), n(18,'tom1','D',1), n(19,'tom1','E',1),
+          n(20,'tom2','D',2), n(22,'floor','D',1), n(23,'floor','E',1),
+          n(24,'snare','D',1,true), n(25,'snare','E',1), n(26,'tom1','D',1), n(27,'tom1','E',1),
+          n(28,'tom2','D',1,true), n(29,'tom2','E',1), n(30,'floor','D',2,true)
+        ] },
+      { id: 88, module: 9, order: 8, title: 'Acentos Deslocados 3+3+2 em Dois Compassos', beats: 8, tip: 'Contagem interna 1-2-3, 1-2-3, 1-2 repetida em dois compassos inteiros.',
+        notes: [
+          n(0,'tom1','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1),
+          n(3,'tom2','E',1,true), n(4,'snare','D',1), n(5,'snare','E',1),
+          n(6,'floor','D',1,true), n(7,'snare','E',1),
+          n(8,'tom1','D',1,true), n(9,'snare','E',1), n(10,'snare','D',1),
+          n(11,'tom2','E',1,true), n(12,'snare','D',1), n(13,'snare','E',1),
+          n(14,'floor','D',1,true), n(15,'snare','E',1),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'tom1','D',1), n(19,'tom1','E',1),
+          n(20,'tom2','D',1,true), n(21,'tom2','E',1), n(22,'floor','D',1), n(23,'floor','E',1),
+          n(24,'snare','D',1,true), n(25,'tom1','E',1), n(26,'tom2','D',1), n(27,'floor','E',1),
+          n(28,'snare','D',2,true), n(30,'floor','D',2,true)
+        ] },
+      { id: 89, module: 9, order: 9, title: 'Paradiddle Panorâmico de 8 Tempos', beats: 8, tip: 'Use D-E-D-D e E-D-E-E no 1º compasso e desça em semicolcheias simples no 2º.',
+        notes: [
+          n(0,'tom1','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','D',1),
+          n(4,'tom2','E',1,true), n(5,'snare','D',1), n(6,'snare','E',1), n(7,'snare','E',1),
+          n(8,'floor','D',1,true), n(9,'snare','E',1), n(10,'snare','D',1), n(11,'snare','D',1),
+          n(12,'tom1','E',1,true), n(13,'snare','D',1), n(14,'snare','E',1), n(15,'snare','E',1),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'snare','D',1), n(19,'snare','E',1),
+          n(20,'tom1','D',1,true), n(21,'tom1','E',1), n(22,'tom1','D',1), n(23,'tom1','E',1),
+          n(24,'tom2','D',1,true), n(25,'tom2','E',1), n(26,'tom2','D',1), n(27,'tom2','E',1),
+          n(28,'floor','D',1,true), n(29,'floor','E',1), n(30,'floor','D',1,true), n(31,'floor','E',1,true)
+        ] },
+      { id: 90, module: 9, order: 10, title: 'Grande Crescendo de Estúdio (32 Semicolcheias Distribuídas)', beats: 8, tip: 'Resistência e controle: 32 semicolcheias contínuas passeando por todo o kit.',
+        notes: [
+          n(0,'snare','D',1), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'snare','E',1),
+          n(4,'snare','D',1), n(5,'snare','E',1), n(6,'tom1','D',1), n(7,'tom1','E',1),
+          n(8,'snare','D',1), n(9,'snare','E',1), n(10,'tom2','D',1), n(11,'tom2','E',1),
+          n(12,'snare','D',1), n(13,'snare','E',1), n(14,'floor','D',1), n(15,'floor','E',1),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'tom1','D',1), n(19,'tom1','E',1),
+          n(20,'tom2','D',1,true), n(21,'tom2','E',1), n(22,'floor','D',1), n(23,'floor','E',1),
+          n(24,'snare','D',1,true), n(25,'tom1','E',1), n(26,'tom2','D',1), n(27,'floor','E',1),
+          n(28,'snare','D',1,true), n(29,'tom1','E',1), n(30,'tom2','D',1,true), n(31,'floor','E',1,true)
+        ] },
+
+      // ================= MÓDULO 10: Viradas Longas (10 exercícios) - 2 Compassos "Show/Finalização" =================
+      { id: 91, module: 10, order: 1, title: 'Arena Rock Show: Golpes com Crash + Descida Linear', beats: 8, tip: 'Abra os compassos com Crash/Bumbo e construa uma descida explosiva.',
+        notes: [
+          n(0,'crash','D',2,true), n(2,'kick','P',2), n(4,'snare','D',2,true), n(6,'kick','P',2),
+          n(8,'tom1','D',1), n(9,'tom1','E',1), n(10,'kick','P',2),
+          n(12,'tom2','D',1), n(13,'tom2','E',1), n(14,'floor','D',2,true),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'kick','P',1), n(19,'kick','P',1),
+          n(20,'tom1','D',1,true), n(21,'tom1','E',1), n(22,'kick','P',1), n(23,'kick','P',1),
+          n(24,'tom2','D',1,true), n(25,'tom2','E',1), n(26,'floor','D',1), n(27,'floor','E',1),
+          n(28,'snare','D',1,true), n(29,'snare','E',1), n(30,'floor','D',2,true)
+        ] },
+      { id: 92, module: 10, order: 2, title: 'Show Linear D-E-D-P em 2 Compassos Completos', beats: 8, tip: '8 grupos de (3 Mãos + 1 Bumbo) percorrendo toda a bateria com fluidez.',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'snare','E',1), n(2,'snare','D',1), n(3,'kick','P',1),
+          n(4,'tom1','D',1,true), n(5,'snare','E',1), n(6,'snare','D',1), n(7,'kick','P',1),
+          n(8,'tom2','D',1,true), n(9,'snare','E',1), n(10,'snare','D',1), n(11,'kick','P',1),
+          n(12,'floor','D',1,true), n(13,'snare','E',1), n(14,'snare','D',1), n(15,'kick','P',1),
+          n(16,'snare','D',1,true), n(17,'tom1','E',1), n(18,'tom1','D',1), n(19,'kick','P',1),
+          n(20,'tom1','D',1,true), n(21,'tom2','E',1), n(22,'tom2','D',1), n(23,'kick','P',1),
+          n(24,'tom2','D',1,true), n(25,'floor','E',1), n(26,'floor','D',1), n(27,'kick','P',1),
+          n(28,'snare','D',1,true), n(29,'snare','E',1), n(30,'floor','D',1,true), n(31,'snare','E',1,true)
+        ] },
+      { id: 93, module: 10, order: 3, title: 'Stop-Hits com Prato Crash + Corrida de Semicolcheias', beats: 8, tip: 'Acentue os golpes de Crash com apoio do Bumbo antes da virada final.',
+        notes: [
+          n(0,'crash','D',4,true), n(4,'snare','D',1), n(5,'snare','E',1), n(6,'tom1','D',2),
+          n(8,'crash','D',4,true), n(12,'tom2','D',1), n(13,'tom2','E',1), n(14,'floor','D',2,true),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'snare','D',1), n(19,'kick','P',1),
+          n(20,'tom1','D',1,true), n(21,'tom1','E',1), n(22,'tom2','D',1), n(23,'kick','P',1),
+          n(24,'snare','D',1,true), n(25,'snare','E',1), n(26,'tom1','D',1), n(27,'tom1','E',1),
+          n(28,'tom2','D',1,true), n(29,'tom2','E',1), n(30,'floor','D',1,true), n(31,'floor','E',1,true)
+        ] },
+      { id: 94, module: 10, order: 4, title: 'Solo Pop/Funk de 2 Compassos (Chimbal, Caixa, Tons e Bumbo)', beats: 8, tip: 'Mistura de groove e virada ideal para transições de seções musicais.',
+        notes: [
+          n(0,'hihat','D',2,true), n(2,'snare','E',1), n(3,'kick','P',1),
+          n(4,'hihat','D',2,true), n(6,'tom1','E',1), n(7,'tom1','D',1),
+          n(8,'snare','E',2,true), n(10,'kick','P',1), n(11,'snare','D',1),
+          n(12,'tom2','D',2), n(14,'floor','D',2,true),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'kick','P',1), n(19,'snare','D',1),
+          n(20,'tom1','E',1,true), n(21,'snare','D',1), n(22,'kick','P',1), n(23,'tom2','D',1),
+          n(24,'floor','D',1,true), n(25,'snare','E',1), n(26,'tom1','D',1), n(27,'tom2','E',1),
+          n(28,'floor','D',1,true), n(29,'kick','P',1), n(30,'snare','D',2,true)
+        ] },
+      { id: 95, module: 10, order: 5, title: 'Trovão nos Graves (Bumbo + Surdo + Tom 2)', beats: 8, tip: 'Foco total no peso dos tambores graves e no pedal de bumbo.',
+        notes: [
+          n(0,'floor','D',2,true), n(2,'kick','P',2), n(4,'tom2','E',2,true), n(6,'kick','P',2),
+          n(8,'floor','D',1,true), n(9,'tom2','E',1), n(10,'kick','P',2),
+          n(12,'floor','D',1,true), n(13,'snare','E',1), n(14,'kick','P',2),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'floor','D',1), n(19,'kick','P',1),
+          n(20,'snare','D',1,true), n(21,'snare','E',1), n(22,'tom2','D',1), n(23,'kick','P',1),
+          n(24,'tom1','D',1,true), n(25,'tom1','E',1), n(26,'tom2','D',1), n(27,'tom2','E',1),
+          n(28,'floor','D',1,true), n(29,'floor','E',1), n(30,'snare','D',2,true)
+        ] },
+      { id: 96, module: 10, order: 6, title: 'Gospel Chop Show (Agrupamentos de 3 Notas com Bumbo)', beats: 8, tip: 'Padrão D-E-P contínuo criando efeito de deslocamento rítmico impressionante.',
+        notes: [
+          n(0,'snare','D',1,true), n(1,'tom1','E',1), n(2,'kick','P',1),
+          n(3,'tom2','D',1,true), n(4,'snare','E',1), n(5,'kick','P',1),
+          n(6,'floor','D',1,true), n(7,'snare','E',1), n(8,'kick','P',1),
+          n(9,'tom1','D',1,true), n(10,'tom2','E',1), n(11,'kick','P',1),
+          n(12,'floor','D',2,true), n(14,'snare','E',2,true),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'kick','P',1),
+          n(19,'tom1','D',1,true), n(20,'tom1','E',1), n(21,'kick','P',1),
+          n(22,'tom2','D',1,true), n(23,'tom2','E',1), n(24,'kick','P',1),
+          n(25,'floor','D',1,true), n(26,'floor','E',1), n(27,'kick','P',1),
+          n(28,'snare','D',1,true), n(29,'tom1','E',1), n(30,'tom2','D',1), n(31,'floor','E',1,true)
+        ] },
+      { id: 97, module: 10, order: 7, title: 'Duplo Impacto: Pausas Sincopadas + Metralhadora de Caixa', beats: 8, tip: 'Contraste entre golpes espaçados no 1º compasso e velocidade máxima no 2º.',
+        notes: [
+          n(0,'snare','D',2,true), n(2,'kick','P',1), n(3,'tom1','D',1,true),
+          n(6,'tom2','E',2,true), n(8,'kick','P',2), n(10,'floor','D',2,true),
+          n(14,'snare','E',2,true),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'snare','D',1), n(19,'snare','E',1),
+          n(20,'snare','D',1,true), n(21,'snare','E',1), n(22,'tom1','D',1), n(23,'tom1','E',1),
+          n(24,'tom2','D',1,true), n(25,'tom2','E',1), n(26,'floor','D',1), n(27,'floor','E',1),
+          n(28,'snare','D',1,true), n(29,'snare','E',1), n(30,'snare','D',1,true), n(31,'snare','E',1,true)
+        ] },
+      { id: 98, module: 10, order: 8, title: 'Crescendo Olímpico (Colcheias -> Semicolcheias -> Final no Crash)', beats: 8, tip: 'Sinta a música crescer do início ao fim dos 8 tempos.',
+        notes: [
+          n(0,'snare','D',4), n(4,'tom1','E',4),
+          n(8,'tom2','D',2), n(10,'tom2','E',2), n(12,'floor','D',2), n(14,'floor','E',2),
+          n(16,'snare','D',1), n(17,'snare','E',1), n(18,'snare','D',1), n(19,'snare','E',1),
+          n(20,'tom1','D',1), n(21,'tom1','E',1), n(22,'tom2','D',1), n(23,'tom2','E',1),
+          n(24,'floor','D',1,true), n(25,'floor','E',1), n(26,'snare','D',1,true), n(27,'snare','E',1),
+          n(28,'tom1','D',1,true), n(29,'tom2','E',1), n(30,'floor','D',1,true), n(31,'snare','E',1,true)
+        ] },
+      { id: 99, module: 10, order: 9, title: 'Virada de Palco: Alternando Prato Crash e Tambores', beats: 8, tip: 'Visual e sonora: intercale ataques no Crash com respostas rápidas nos tambores.',
+        notes: [
+          n(0,'crash','D',2,true), n(2,'snare','E',1), n(3,'snare','D',1),
+          n(4,'tom1','E',2), n(6,'kick','P',2),
+          n(8,'crash','D',2,true), n(10,'tom2','E',1), n(11,'tom2','D',1),
+          n(12,'floor','E',2,true), n(14,'kick','P',2),
+          n(16,'snare','D',1,true), n(17,'snare','E',1), n(18,'tom1','D',1), n(19,'kick','P',1),
+          n(20,'tom2','D',1,true), n(21,'tom2','E',1), n(22,'floor','D',1), n(23,'kick','P',1),
+          n(24,'snare','D',1,true), n(25,'tom1','E',1), n(26,'tom2','D',1), n(27,'floor','E',1),
+          n(28,'kick','P',1), n(29,'snare','D',1,true), n(30,'floor','E',1,true), n(31,'snare','D',1,true)
+        ] },
+      { id: 100, module: 10, order: 10, title: 'Desafio Mestre #100 — Grand Finale DrumFill Academy', beats: 8, tip: 'A virada número 100! Reúne acentos, bumbo linear, corrida pelos 4 tambores e final apoteótico!',
+        notes: [
+          n(0,'crash','D',2,true), n(2,'snare','E',1), n(3,'snare','D',1),
+          n(4,'tom1','E',1,true), n(5,'snare','D',1), n(6,'kick','P',1), n(7,'kick','P',1),
+          n(8,'tom2','D',1,true), n(9,'snare','E',1), n(10,'floor','D',1,true), n(11,'kick','P',1),
+          n(12,'snare','D',1,true), n(13,'snare','E',1), n(14,'tom1','D',1), n(15,'tom2','E',1),
+          n(16,'floor','D',1,true), n(17,'snare','E',1), n(18,'kick','P',1),
+          n(19,'tom1','D',1,true), n(20,'snare','E',1), n(21,'kick','P',1),
+          n(22,'tom2','D',1,true), n(23,'snare','E',1), n(24,'kick','P',1),
+          n(25,'floor','D',1,true), n(26,'snare','E',1), n(27,'kick','P',1),
+          n(28,'snare','D',1,true), n(29,'tom1','E',1), n(30,'tom2','D',1,true), n(31,'floor','E',1,true)
+        ] }
+    ];
+
+    /*************************************************************************
+     * 2. PERSISTÊNCIA LOCAL (LOCALSTORAGE), AUTENTICAÇÃO E GESTÃO DE ALUNOS
+     *************************************************************************/
+    const STORAGE_KEY = 'DRUMFILL_ACADEMY_DB_V2';
+    const SESSION_KEY = 'DRUMFILL_ACADEMY_SESSION_V2';
+
+    function getDefaultDatabase() {
+      return {
+        teacher: {
+          login: 'admin',
+          pass: 'prof123'
+        },
+        students: [
+          {
+            id: 'stu_demo_1',
+            name: 'Aluno Demonstração',
+            login: 'aluno1',
+            pass: '123',
+            code: 'BATERA01',
+            active: true,
+            unlockedModules: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            // Progresso inicial demonstrativo
+            progress: {
+              1: { mastered: true, maxBpm: 100 },
+              2: { mastered: true, maxBpm: 95 },
+              6: { mastered: true, maxBpm: 90 }
+            }
+          },
+          {
+            id: 'stu_demo_2',
+            name: 'Mariana Souza (Iniciante)',
+            login: 'mariana',
+            pass: '1234',
+            code: 'DRUM-4821',
+            active: true,
+            unlockedModules: [1, 2, 3, 4],
+            progress: {
+              1: { mastered: true, maxBpm: 85 }
+            }
+          }
+        ]
+      };
+    }
+
+    let DB = loadDatabase();
+    let currentSession = null; // { role: 'student' | 'teacher', studentId?: string }
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultDatabase();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed.students || !parsed.teacher) throw new Error('Invalid DB');
+        return parsed;
+      } catch (e) {
+        const def = getDefaultDatabase();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+        return def;
+      }
+    }
+
+    function saveDatabase() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+    }
+
+    function getActiveStudent() {
+      if (!currentSession || currentSession.role !== 'student') return null;
+      return DB.students.find(s => s.id === currentSession.studentId) || null;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-studio-900 border-electric-500 text-white',
+        success: 'bg-studio-900 border-emerald-400 text-emerald-200',
+        warn: 'bg-studio-900 border-amber-400 text-amber-200',
+        error: 'bg-studio-900 border-rose-500 text-rose-200'
+      };
+      el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Troca de Abas no Login
+    function switchLoginTab(tab) {
+      const btnStudent = document.getElementById('tab-btn-student');
+      const btnTeacher = document.getElementById('tab-btn-teacher');
+      const panelStudent = document.getElementById('login-panel-student');
+      const panelTeacher = document.getElementById('login-panel-teacher');
+
+      if (tab === 'student') {
+        btnStudent.className = 'py-2.5 text-sm font-bold rounded-lg transition bg-amber-500 text-studio-950 shadow';
+        btnTeacher.className = 'py-2.5 text-sm font-bold rounded-lg transition text-slate-400 hover:text-white';
+        panelStudent.classList.remove('hidden');
+        panelTeacher.classList.add('hidden');
+      } else {
+        btnTeacher.className = 'py-2.5 text-sm font-bold rounded-lg transition bg-electric-500 text-studio-950 shadow';
+        btnStudent.className = 'py-2.5 text-sm font-bold rounded-lg transition text-slate-400 hover:text-white';
+        panelTeacher.classList.remove('hidden');
+        panelStudent.classList.add('hidden');
+      }
+    }
+
+    function quickFillDemo(role) {
+      if (role === 'student') {
+        switchLoginTab('student');
+        document.getElementById('input-access-code').value = 'BATERA01';
+        document.getElementById('input-student-user').value = 'aluno1';
+        document.getElementById('input-student-pass').value = '123';
+        showToast('Credenciais de Aluno Demo preenchidas! Clique em Entrar.', 'info');
+      } else {
+        switchLoginTab('teacher');
+        document.getElementById('input-teacher-user').value = 'admin';
+        document.getElementById('input-teacher-pass').value = 'prof123';
+        showToast('Credenciais de Professor preenchidas! Clique em Entrar.', 'info');
+      }
+    }
+
+    function handleStudentCodeLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('input-access-code').value.trim().toUpperCase();
+      if (!code) return showToast('Digite o Código de Acesso Exclusivo.', 'warn');
+      const student = DB.students.find(s => s.code.toUpperCase() === code);
+      if (!student) return showToast('Código de acesso não encontrado.', 'error');
+      if (!student.active) return showToast('Acesso deste aluno está desativado pelo professor.', 'error');
+      loginAsStudent(student);
+    }
+
+    function handleStudentCredentialsLogin(e) {
+      e.preventDefault();
+      const login = document.getElementById('input-student-user').value.trim().toLowerCase();
+      const pass = document.getElementById('input-student-pass').value.trim();
+      const student = DB.students.find(s => s.login.toLowerCase() === login && s.pass === pass);
+      if (!student) return showToast('Usuário ou senha de aluno inválidos.', 'error');
+      if (!student.active) return showToast('Acesso deste aluno está desativado pelo professor.', 'error');
+      loginAsStudent(student);
+    }
+
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('input-teacher-user').value.trim().toLowerCase();
+      const pass = document.getElementById('input-teacher-pass').value.trim();
+      if (user === DB.teacher.login.toLowerCase() && pass === DB.teacher.pass) {
+        currentSession = { role: 'teacher' };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        openView('admin');
+        showToast('Bem-vindo ao Painel do Professor!', 'success');
+      } else {
+        showToast('Credenciais de professor incorretas.', 'error');
+      }
+    }
+
+    function loginAsStudent(student) {
+      currentSession = { role: 'student', studentId: student.id };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      openView('student');
+      showToast(`Bem-vindo(a), ${student.name}! Bons treinos!`, 'success');
+    }
+
+    function logout() {
+      stopPlayback();
+      currentSession = null;
+      localStorage.removeItem(SESSION_KEY);
+      // Limpa ?code= da URL sem recarregar
+      if (window.location.search.includes('code=')) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      openView('login');
+      showToast('Sessão encerrada com segurança.', 'info');
+    }
+
+    function openView(viewName) {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-student').classList.add('hidden');
+
+      if (viewName === 'login') {
+        document.getElementById('view-login').classList.remove('hidden');
+      } else if (viewName === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+        generateNewStudentCodeInput();
+        renderAdminDashboard();
+      } else if (viewName === 'student') {
+        document.getElementById('view-student').classList.remove('hidden');
+        initStudentStudio();
+      }
+    }
+
+    /*************************************************************************
+     * 3. PAINEL DE GESTÃO DO PROFESSOR (/admin)
+     *************************************************************************/
+    function generateUniqueCode() {
+      const chars = '0123456789';
+      let code = 'DRUM-';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      if (DB.students.some(s => s.code === code)) return generateUniqueCode();
+      return code;
+    }
+
+    function generateNewStudentCodeInput() {
+      const input = document.getElementById('new-student-code');
+      if (input) input.value = generateUniqueCode();
+    }
+
+    function handleCreateStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-student-name').value.trim();
+      const login = document.getElementById('new-student-login').value.trim().toLowerCase();
+      const pass = document.getElementById('new-student-pass').value.trim();
+      const code = document.getElementById('new-student-code').value.trim().toUpperCase();
+
+      if (DB.students.some(s => s.login.toLowerCase() === login)) {
+        return showToast('Já existe um aluno com este login.', 'error');
+      }
+
+      const newStudent = {
+        id: 'stu_' + Date.now(),
+        name,
+        login,
+        pass,
+        code,
+        active: true,
+        unlockedModules: [1, 2], // Por padrão libera os 2 primeiros módulos (professor pode liberar todos)
+        progress: {}
+      };
+
+      DB.students.push(newStudent);
+      saveDatabase();
+      e.target.reset();
+      generateNewStudentCodeInput();
+      renderAdminDashboard();
+      showToast(`Aluno "${name}" cadastrado com código ${code}!`, 'success');
+    }
+
+    function toggleStudentModule(studentId, moduleId) {
+      const stu = DB.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const idx = stu.unlockedModules.indexOf(moduleId);
+      if (idx >= 0) {
+        if (stu.unlockedModules.length === 1) {
+          return showToast('O aluno precisa ter pelo menos 1 módulo liberado.', 'warn');
+        }
+        stu.unlockedModules.splice(idx, 1);
+      } else {
+        stu.unlockedModules.push(moduleId);
+        stu.unlockedModules.sort((a, b) => a - b);
+      }
+      saveDatabase();
+      renderAdminDashboard();
+    }
+
+    function unlockAllModulesForStudent(studentId, unlockAll) {
+      const stu = DB.students.find(s => s.id === studentId);
+      if (!stu) return;
+      stu.unlockedModules = unlockAll ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1];
+      saveDatabase();
+      renderAdminDashboard();
+      showToast(unlockAll ? `Todos os 10 módulos liberados para ${stu.name}!` : `Apenas Módulo 1 mantido para ${stu.name}.`, 'info');
+    }
+
+    function toggleStudentActive(studentId) {
+      const stu = DB.students.find(s => s.id === studentId);
+      if (!stu) return;
+      stu.active = !stu.active;
+      saveDatabase();
+      renderAdminDashboard();
+      showToast(`Acesso de ${stu.name} ${stu.active ? 'ativado' : 'bloqueado'}.`, stu.active ? 'success' : 'warn');
+    }
+
+    function promptChangeStudentPassword(studentId) {
+      const stu = DB.students.find(s => s.id === studentId);
+      if (!stu) return;
+      const newPass = prompt(`Nova senha para ${stu.name} (Login: ${stu.login}):`, stu.pass);
+      if (newPass !== null && newPass.trim() !== '') {
+        stu.pass = newPass.trim();
+        saveDatabase();
+        renderAdminDashboard();
+        showToast(`Senha de ${stu.name} atualizada!`, 'success');
+      }
+    }
+
+    function deleteStudent(studentId) {
+      const stu = DB.students.find(s => s.id === studentId);
+      if (!stu) return;
+      if (!confirm(`Deseja realmente remover o aluno "${stu.name}"?`)) return;
+      DB.students = DB.students.filter(s => s.id !== studentId);
+      saveDatabase();
+      renderAdminDashboard();
+      showToast('Aluno removido.', 'info');
+    }
+
+    function copyStudentAccessLink(code) {
+      const baseUrl = window.location.href.split('?')[0];
+      const fullLink = `${baseUrl}?code=${encodeURIComponent(code)}`;
+      const textToCopy = `🥁 DrumFill Academy — Código de Acesso: ${code} | Link Direto: ${fullLink}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullLink).then(() => {
+          showToast(`Link copiado! (${fullLink})`, 'success');
+        }).catch(() => {
+          prompt('Copie o link de acesso direto abaixo:', textToCopy);
+        });
+      } else {
+        prompt('Copie o link de acesso direto abaixo:', textToCopy);
+      }
+    }
+
+    function renderAdminDashboard() {
+      const statsEl = document.getElementById('admin-stats-cards');
+      const listEl = document.getElementById('admin-students-list');
+
+      const totalStudents = DB.students.length;
+      const activeStudents = DB.students.filter(s => s.active).length;
+      let totalMasteredAll = 0;
+      DB.students.forEach(s => {
+        totalMasteredAll += Object.values(s.progress || {}).filter(p => p && p.mastered).length;
+      });
+
+      statsEl.innerHTML = `
+        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400 font-semibold">Total de Alunos</div>
+            <div class="text-2xl font-extrabold text-white mt-0.5">${totalStudents} <span class="text-xs font-normal text-emerald-400">(${activeStudents} ativos)</span></div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-electric-500/10 text-electric-400 flex items-center justify-center text-lg">👥</div>
+        </div>
+        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400 font-semibold">Acervo Pedagógico</div>
+            <div class="text-2xl font-extrabold text-amber-400 mt-0.5">100 Viradas <span class="text-xs font-normal text-slate-400">(10 Módulos)</span></div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg">🥁</div>
+        </div>
+        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400 font-semibold">Viradas Dominadas (Turma)</div>
+            <div class="text-2xl font-extrabold text-emerald-400 mt-0.5">${totalMasteredAll} <span class="text-xs font-normal text-slate-400">concluídas</span></div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg">🏆</div>
+        </div>
+      `;
+
+      listEl.innerHTML = DB.students.map(stu => {
+        const entries = Object.entries(stu.progress || {});
+        const masteredCount = entries.filter(([, v]) => v && v.mastered).length;
+        const pct = Math.round((masteredCount / 100) * 100);
+        const maxBpmRecord = entries.reduce((acc, [, v]) => Math.max(acc, (v && v.maxBpm) || 0), 0);
+
+        const moduleButtons = MODULES_META.map(m => {
+          const isUnlocked = stu.unlockedModules.includes(m.id);
+          return `
+            <button onclick="toggleStudentModule('${stu.id}', ${m.id})"
+              title="${m.title} — Clique para ${isUnlocked ? 'Bloquear' : 'Liberar'}"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border transition ${
+                isUnlocked
+                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30'
+                  : 'bg-studio-950 border-studio-800 text-slate-500 hover:text-slate-300'
+              }">
+              ${isUnlocked ? '🔓' : '🔒'} M${m.id}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-studio-900 border ${stu.active ? 'border-studio-800' : 'border-rose-500/40 opacity-75'} rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-extrabold text-white">${stu.name}</h3>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${stu.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                    ${stu.active ? 'Ativo' : 'Bloqueado'}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-1 font-mono">
+                  <span>Login: <b class="text-slate-200">${stu.login}</b></span>
+                  <span>Senha: <b class="text-slate-200">${stu.pass}</b></span>
+                  <span>Código: <b class="text-amber-400">${stu.code}</b></span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyStudentAccessLink('${stu.code}')" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                  🔗 Copiar Link/Código
+                </button>
+                <button onclick="openStudentDetailsModal('${stu.id}')" class="bg-electric-500/20 hover:bg-electric-500/30 text-electric-300 border border-electric-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                  📊 Ver Desempenho (${masteredCount}/100)
+                </button>
+                <button onclick="promptChangeStudentPassword('${stu.id}')" class="bg-studio-800 hover:bg-studio-700 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                  🔑 Senha
+                </button>
+                <button onclick="toggleStudentActive('${stu.id}')" class="bg-studio-800 hover:bg-studio-700 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                  ${stu.active ? '⏸ Desativar' : '▶ Ativar'}
+                </button>
+                <button onclick="deleteStudent('${stu.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+                  🗑
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra de Progresso e Recorde -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-studio-950 border border-studio-800 rounded-xl p-3">
+              <div class="sm:col-span-2 flex flex-col justify-center">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-400">Progresso Geral do Curso</span>
+                  <span class="font-mono font-bold text-amber-400">${masteredCount}/100 viradas (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 bg-studio-900 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-electric-500 to-amber-400" style="width: ${pct}%"></div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 sm:border-l border-studio-800 pt-2 sm:pt-0 sm:pl-3">
+                <div class="text-right">
+                  <div class="text-[10px] uppercase text-slate-400">Recorde Máximo</div>
+                  <div class="font-mono text-sm font-extrabold text-electric-400">${maxBpmRecord ? maxBpmRecord + ' BPM' : '— BPM'}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Liberação de Módulos -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400 font-semibold">Controle de Módulos Liberados (${stu.unlockedModules.length}/10):</span>
+                <div class="flex gap-2">
+                  <button onclick="unlockAllModulesForStudent('${stu.id}', true)" class="text-[11px] text-emerald-400 hover:underline font-semibold">Liberar Todos</button>
+                  <span class="text-slate-600">|</span>
+                  <button onclick="unlockAllModulesForStudent('${stu.id}', false)" class="text-[11px] text-slate-400 hover:underline">Apenas M1</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${moduleButtons}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openStudentDetailsModal(studentId) {
+      const stu = DB.students.find(s => s.id === studentId);
+      if (!stu) return;
+      document.getElementById('modal-student-title').textContent = `Desempenho Detalhado — ${stu.name}`;
+      document.getElementById('modal-student-subtitle').textContent = `Código: ${stu.code} | Viradas Dominadas e BPM Máximo por Módulo`;
+
+      const body = document.getElementById('modal-student-body');
+      body.innerHTML = MODULES_META.map(mod => {
+        const modFills = ALL_100_FILLS.filter(f => f.module === mod.id);
+        const doneInMod = modFills.filter(f => stu.progress[f.id]?.mastered).length;
+        return `
+          <div class="bg-studio-950 border border-studio-800 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-white">${mod.title}</span>
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-studio-800 text-amber-400">${doneInMod}/10 concluídas</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              ${modFills.map(f => {
+                const st = stu.progress[f.id];
+                const isDone = st && st.mastered;
+                const bpm = st && st.maxBpm ? `${st.maxBpm} BPM` : '—';
+                return `
+                  <div class="p-2 rounded-lg border text-xs ${isDone ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200' : 'bg-studio-900 border-studio-800 text-slate-400'}">
+                    <div class="flex items-center justify-between font-mono font-bold">
+                      <span>#${String(f.id).padStart(2, '0')}</span>
+                      <span>${isDone ? '✔' : '○'}</span>
+                    </div>
+                    <div class="truncate text-[11px] mt-0.5" title="${f.title}">${f.title}</div>
+                    <div class="font-mono text-[10px] text-electric-400 mt-1">Máx: ${bpm}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('modal-student-details');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStudentDetailsModal() {
+      const modal = document.getElementById('modal-student-details');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportDatabaseJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(DB, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `drumfill_academy_backup_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Backup JSON exportado com sucesso!', 'success');
+    }
+
+    function importDatabaseJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.students || !Array.isArray(imported.students)) {
+            throw new Error('Formato inválido');
+          }
+          DB = imported;
+          saveDatabase();
+          renderAdminDashboard();
+          showToast('Base de alunos importada com sucesso!', 'success');
+        } catch (err) {
+          showToast('Erro ao importar arquivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /*************************************************************************
+     * 4. SINTETIZADOR DE BATERIA REALISTA (WEB AUDIO API)
+     * Gera sons limpos e encorpados para: Kick, Snare, HiHat, Tom1, Tom2, Floor, Crash e Click
+     *************************************************************************/
+    let audioCtx = null;
+    let noiseBuffer = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!noiseBuffer && audioCtx) {
+        const bufferSize = audioCtx.sampleRate * 1.5;
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+      }
+    }
+
+    function playDrumSound(piece, time = 0, isAccent = false) {
+      ensureAudioContext();
+      const t = Math.max(audioCtx.currentTime, time);
+      const gainMult = isAccent ? 1.28 : 0.92;
+
+      switch (piece) {
+        case 'kick': {
+          // Corpo grave com sweep rápido de frequência + click de batedor
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(28, t + 0.32);
+
+          gain.gain.setValueAtTime(0.95 * gainMult, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.35);
+          break;
+        }
+
+        case 'snare': {
+          // Corpo do tambor (triângulo) + esteira (ruído filtrado passa-alta)
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(195, t);
+          osc.frequency.exponentialRampToValueAtTime(110, t + 0.11);
+
+          oscGain.gain.setValueAtTime(0.55 * gainMult, t);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(oscGain);
+          oscGain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.15);
+
+          // Esteira (Ruído branco filtrado)
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(950, t);
+
+          const noiseGain = audioCtx.createGain();
+          noiseGain.gain.setValueAtTime(0.65 * gainMult, t);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.21);
+
+          noise.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(audioCtx.destination);
+          noise.start(t);
+          noise.stop(t + 0.22);
+          break;
+        }
+
+        case 'tom1':
+        case 'tom2':
+        case 'floor': {
+          const pitchMap = {
+            tom1: { start: 215, end: 132, dur: 0.26 },
+            tom2: { start: 160, end: 96, dur: 0.31 },
+            floor: { start: 112, end: 64, dur: 0.38 }
+          };
+          const cfg = pitchMap[piece];
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(cfg.start, t);
+          osc.frequency.exponentialRampToValueAtTime(cfg.end, t + cfg.dur);
+
+          gain.gain.setValueAtTime(0.8 * gainMult, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + cfg.dur);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + cfg.dur + 0.02);
+
+          // Ataque de baqueta na pele
+          const snap = audioCtx.createBufferSource();
+          snap.buffer = noiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(cfg.start * 3.5, t);
+          const snapGain = audioCtx.createGain();
+          snapGain.gain.setValueAtTime(0.22 * gainMult, t);
+          snapGain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+          snap.connect(bp);
+          bp.connect(snapGain);
+          snapGain.connect(audioCtx.destination);
+          snap.start(t);
+          snap.stop(t + 0.04);
+          break;
+        }
+
+        case 'hihat': {
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(6500, t);
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.32 * gainMult, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+
+          noise.connect(hp);
+          hp.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(t);
+          noise.stop(t + 0.08);
+          break;
+        }
+
+        case 'crash': {
+          // Prato Crash brilhante com cauda longa metálica
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(3200, t);
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.55 * gainMult, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
+
+          noise.connect(hp);
+          hp.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(t);
+          noise.stop(t + 1.2);
+          break;
+        }
+
+        case 'click_hi':
+        case 'click_lo': {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(piece === 'click_hi' ? 1250 : 840, t);
+          gain.gain.setValueAtTime(0.26, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.05);
+          break;
+        }
+      }
+    }
+
+    const PIECE_NAMES_PT = {
+      snare: 'Caixa (Snare)',
+      tom1: 'Tom 1 (Agudo)',
+      tom2: 'Tom 2 (Médio)',
+      floor: 'Surdo (Floor Tom)',
+      kick: 'Bumbo (Kick)',
+      hihat: 'Chimbal (Hi-Hat)',
+      crash: 'Prato Crash (Ataque)'
+    };
+
+    function animateDrumKitPiece(piece) {
+      const el = document.getElementById(`kit-piece-${piece}`);
+      if (!el) return;
+      const cls = piece === 'kick' ? 'active-hit-kick' : (piece === 'crash' || piece === 'hihat' ? 'active-hit-cymbal' : 'active-hit');
+      el.classList.add(cls);
+      const ind = document.getElementById('last-hit-indicator');
+      if (ind && PIECE_NAMES_PT[piece]) {
+        ind.textContent = `● ${PIECE_NAMES_PT[piece]}`;
+      }
+      setTimeout(() => el.classList.remove(cls), 115);
+    }
+
+    function triggerManualDrumHit(piece) {
+      playDrumSound(piece, 0, true);
+      animateDrumKitPiece(piece);
+    }
+
+    /*************************************************************************
+     * 5. CONTROLADOR DO ESTÚDIO DO ALUNO, PARTITURA SVG E ENGINE RÍTMICO
+     *************************************************************************/
+    let currentModuleId = 1;
+    let currentFillId = 1;
+    let currentBPM = 80;
+    let playMode = 'fill_only'; // 'fill_only' | 'musical_context'
+
+    const playerOptions = {
+      speedTrainer: false,
+      countIn: true,
+      metronome: true,
+      showSticking: true,
+      showCounting: true
+    };
+
+    // Estado do Sequenciador de Áudio + Agulha Luminosa (Playhead)
+    let isPlaying = false;
+    let schedulerTimerId = null;
+    let rafId = null;
+    let currentSubIndex = 0;
+    let nextNoteTime = 0;
+    let cycleStartTime = 0;
+    let cycleDurationSec = 1;
+    let totalCycleSubs = 16;
+    let isInCountIn = false;
+    let countInSubsRemaining = 0;
+    let loopRepetitionCount = 0;
+
+    function initStudentStudio() {
+      const stu = getActiveStudent();
+      if (!stu) return logout();
+
+      // Garante que o módulo selecionado esteja desbloqueado
+      if (!stu.unlockedModules.includes(currentModuleId)) {
+        currentModuleId = stu.unlockedModules[0] || 1;
+      }
+      const firstFillOfMod = ALL_100_FILLS.find(f => f.module === currentModuleId);
+      if (firstFillOfMod) currentFillId = firstFillOfMod.id;
+
+      renderStudentHeaderAndMedals();
+      renderModuleSelector();
+      renderModuleFillsList();
+      loadFillIntoPlayer(currentFillId);
+      updateOptionButtonsUI();
+    }
+
+    function renderStudentHeaderAndMedals() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+
+      document.getElementById('student-badge-name').textContent = `${stu.name} (${stu.code})`;
+      const masteredCount = Object.values(stu.progress || {}).filter(p => p && p.mastered).length;
+      const pct = Math.round((masteredCount / 100) * 100);
+
+      document.getElementById('student-overall-progress-text').textContent = `Progresso: ${masteredCount}/100 viradas (${pct}%)`;
+      document.getElementById('student-progress-pct').textContent = `${pct}%`;
+      document.getElementById('student-progress-bar-fill').style.width = `${pct}%`;
+
+      // Quadro de medalhas (1 medalha por módulo com 10/10 viradas dominadas)
+      const medalsGrid = document.getElementById('medals-grid');
+      const topMedalsBar = document.getElementById('student-medals-bar');
+      let earnedMedalsHTML = '';
+
+      medalsGrid.innerHTML = MODULES_META.map(mod => {
+        const modFills = ALL_100_FILLS.filter(f => f.module === mod.id);
+        const doneCount = modFills.filter(f => stu.progress[f.id]?.mastered).length;
+        const completed = doneCount === 10;
+        if (completed) {
+          earnedMedalsHTML += `<span title="${mod.title} Concluído!" class="text-xs">🏅</span>`;
+        }
+        return `
+          <div title="${mod.title} (${doneCount}/10)" class="p-1.5 rounded-lg border text-center transition ${
+            completed
+              ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow'
+              : 'bg-studio-900 border-studio-800 text-slate-500'
+          }">
+            <div class="text-sm">${completed ? '🏅' : '🔒'}</div>
+            <div class="font-mono text-[10px] font-bold">M${mod.id}</div>
+            <div class="font-mono text-[9px]">${doneCount}/10</div>
+          </div>
+        `;
+      }).join('');
+
+      topMedalsBar.innerHTML = earnedMedalsHTML || '<span class="text-[11px] text-slate-500">Complete um módulo para ganhar medalhas</span>';
+    }
+
+    function renderModuleSelector() {
+      const stu = getActiveStudent();
+      const select = document.getElementById('select-module');
+      select.innerHTML = MODULES_META.map(m => {
+        const unlocked = stu.unlockedModules.includes(m.id);
+        const modFills = ALL_100_FILLS.filter(f => f.module === m.id);
+        const done = modFills.filter(f => stu.progress[f.id]?.mastered).length;
+        return `
+          <option value="${m.id}" ${m.id === currentModuleId ? 'selected' : ''} ${!unlocked ? 'disabled' : ''}>
+            ${unlocked ? '🟢' : '🔒 [Bloqueado]'} ${m.title} (${done}/10)
+          </option>
+        `;
+      }).join('');
+
+      const modMeta = MODULES_META.find(m => m.id === currentModuleId);
+      const modFills = ALL_100_FILLS.filter(f => f.module === currentModuleId);
+      const done = modFills.filter(f => stu.progress[f.id]?.mastered).length;
+
+      document.getElementById('module-category-badge').textContent = `${modMeta.category} • ${modMeta.beats} Tempos`;
+      document.getElementById('module-completion-badge').textContent = `${done}/10 concluídas`;
+      document.getElementById('module-desc-text').textContent = modMeta.desc;
+    }
+
+    function onSelectModule(modIdStr) {
+      const modId = Number(modIdStr);
+      const stu = getActiveStudent();
+      if (!stu.unlockedModules.includes(modId)) {
+        showToast('Este módulo ainda está bloqueado pelo seu professor.', 'warn');
+        renderModuleSelector();
+        return;
+      }
+      stopPlayback();
+      currentModuleId = modId;
+      const firstFill = ALL_100_FILLS.find(f => f.module === currentModuleId);
+      if (firstFill) currentFillId = firstFill.id;
+      renderModuleSelector();
+      renderModuleFillsList();
+      loadFillIntoPlayer(currentFillId);
+    }
+
+    function renderModuleFillsList() {
+      const stu = getActiveStudent();
+      const container = document.getElementById('fills-list-container');
+      const fills = ALL_100_FILLS.filter(f => f.module === currentModuleId);
+
+      container.innerHTML = fills.map(f => {
+        const active = f.id === currentFillId;
+        const st = stu.progress[f.id];
+        const mastered = st && st.mastered;
+        const maxBpm = st && st.maxBpm ? `${st.maxBpm} BPM` : '';
+
+        return `
+          <button onclick="selectFill(${f.id})" class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+            active
+              ? 'bg-amber-500/15 border-amber-400 text-white shadow'
+              : 'bg-studio-950/80 hover:bg-studio-800 border-studio-800 text-slate-300'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded ${
+                active ? 'bg-amber-400 text-studio-950' : (mastered ? 'bg-emerald-500/20 text-emerald-300' : 'bg-studio-800 text-slate-400')
+              }">
+                #${String(f.id).padStart(2, '0')}
+              </span>
+              <div class="truncate">
+                <div class="text-xs font-bold truncate">${f.title}</div>
+                <div class="text-[10px] text-slate-400 font-mono">${f.beats} tempos • ${f.notes.length} notas</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${maxBpm ? `<span class="text-[10px] font-mono text-electric-400 bg-electric-500/10 px-1.5 py-0.5 rounded">${maxBpm}</span>` : ''}
+              <span class="text-sm">${mastered ? '✅' : '○'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFill(fillId) {
+      const wasPlaying = isPlaying;
+      if (wasPlaying) stopPlayback();
+      currentFillId = fillId;
+      renderModuleFillsList();
+      loadFillIntoPlayer(fillId);
+      if (wasPlaying) startPlayback();
+    }
+
+    function loadFillIntoPlayer(fillId) {
+      const fill = ALL_100_FILLS.find(f => f.id === fillId);
+      if (!fill) return;
+      const stu = getActiveStudent();
+      const modMeta = MODULES_META.find(m => m.id === fill.module);
+
+      document.getElementById('current-fill-code').textContent = `M${fill.module} • #${String(fill.id).padStart(2, '0')}`;
+      document.getElementById('current-fill-title').textContent = fill.title;
+      document.getElementById('current-fill-length-badge').textContent = `${modMeta.category} (${fill.beats} Tempos)`;
+      document.getElementById('current-fill-tip').textContent = `💡 Dica Técnica: ${fill.tip}`;
+
+      const st = stu?.progress?.[fill.id];
+      const isMastered = st && st.mastered;
+      const bestBpm = st && st.maxBpm ? `${st.maxBpm} BPM` : '— BPM';
+      document.getElementById('current-fill-best-bpm').textContent = bestBpm;
+
+      const btnMaster = document.getElementById('btn-mark-mastered');
+      const btnMasterTxt = document.getElementById('btn-mark-mastered-text');
+      if (isMastered) {
+        btnMaster.className = 'px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg bg-emerald-500 text-studio-950 hover:bg-emerald-400';
+        btnMasterTxt.textContent = `Dominada! (Atualizar Recorde ${currentBPM} BPM)`;
+      } else {
+        btnMaster.className = 'px-4 py-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 transition shadow-lg bg-studio-800 hover:bg-amber-500 hover:text-studio-950 text-amber-400 border border-amber-500/40';
+        btnMasterTxt.textContent = 'Marcar Virada como Dominada';
+      }
+
+      renderFillStepBreakdown(fill);
+      renderScoreSVG(fill, -1);
+    }
+
+    function toggleMasterCurrentFill() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      if (!stu.progress) stu.progress = {};
+
+      const existing = stu.progress[currentFillId];
+      const newMaxBpm = existing && existing.maxBpm ? Math.max(existing.maxBpm, currentBPM) : currentBPM;
+
+      stu.progress[currentFillId] = {
+        mastered: true,
+        maxBpm: newMaxBpm
+      };
+
+      saveDatabase();
+      renderStudentHeaderAndMedals();
+      renderModuleSelector();
+      renderModuleFillsList();
+      loadFillIntoPlayer(currentFillId);
+      showToast(`🏆 Virada #${String(currentFillId).padStart(2,'0')} registrada como Dominada em ${newMaxBpm} BPM!`, 'success');
+    }
+
+    function renderFillStepBreakdown(fill) {
+      const el = document.getElementById('fill-step-breakdown');
+      const countSyllables = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a',
+                              '5', 'e', '&', 'a', '6', 'e', '&', 'a', '7', 'e', '&', 'a', '8', 'e', '&', 'a'];
+      const startOffset = fill.beats === 2 ? 8 : 0; // Viradas de 2 tempos ocupam os tempos 3 e 4 (índice 8..15)
+
+      const chips = fill.notes.map(note => {
+        const countLabel = countSyllables[startOffset + note.sub] || note.sub;
+        const pieceShort = {
+          snare: 'Caixa',
+          tom1: 'Tom1',
+          tom2: 'Tom2',
+          floor: 'Surdo',
+          kick: 'Bumbo',
+          hihat: 'Chimbal',
+          crash: 'Crash'
+        }[note.piece] || note.piece;
+
+        return `<span class="inline-flex items-center gap-1 bg-studio-900 border border-studio-700 rounded px-2 py-0.5 mr-1 mb-1">
+          <b class="text-amber-400">[${countLabel}]</b>
+          <span class="text-white">${pieceShort}</span>
+          <span class="text-electric-400 font-bold">(${note.hand})</span>
+        </span>`;
+      }).join('');
+
+      el.innerHTML = chips;
+    }
+
+    /*************************************************************************
+     * 6. RENDERIZADOR DA PARTITURA DINÂMICA ANIMADA (SVG + PLAYHEAD LUMINOSO)
+     *************************************************************************/
+    const STAFF_Y_MAP = {
+      crash: 52,
+      hihat: 66,
+      tom1: 92,
+      tom2: 112,
+      snare: 132,
+      floor: 152,
+      kick: 176
+    };
+
+    const PIECE_COLOR_MAP = {
+      crash: '#facc15',
+      hihat: '#fde047',
+      tom1: '#34d399',
+      tom2: '#10b981',
+      snare: '#fbbf24',
+      floor: '#059669',
+      kick: '#38bdf8'
+    };
+
+    function renderScoreSVG(fill, activeSubIndex = -1) {
+      const svg = document.getElementById('score-svg');
+      if (!svg || !fill) return;
+
+      const totalSubs = fill.beats * 4; // 8, 16 ou 32 semicolcheias
+      const leftMargin = 115;
+      const rightMargin = 40;
+      const usableWidth = 1100 - leftMargin - rightMargin;
+      const stepWidth = usableWidth / totalSubs;
+
+      // Linhas do pentagrama de bateria
+      const staffLinesY = [72, 92, 112, 132, 152, 172];
+      const staffLabels = [
+        { y: 55, text: 'CRASH / HH', color: '#facc15' },
+        { y: 95, text: 'TOM 1', color: '#34d399' },
+        { y: 115, text: 'TOM 2', color: '#10b981' },
+        { y: 135, text: 'CAIXA', color: '#fbbf24' },
+        { y: 155, text: 'SURDO', color: '#059669' },
+        { y: 179, text: 'BUMBO', color: '#38bdf8' }
+      ];
+
+      let html = `
+        <defs>
+          <linearGradient id="playheadGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+            <stop offset="50%" stop-color="#f59e0b" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.95"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Fundo do Pentagrama -->
+        <rect x="0" y="0" width="1100" height="285" fill="#090b10"/>
+      `;
+
+      // Desenha subdivisões verticais e marcadores de tempo (Beats)
+      const startBeatNumber = fill.beats === 2 ? 3 : 1;
+      const subSyllables = ['1', 'e', '&', 'a'];
+
+      for (let s = 0; s < totalSubs; s++) {
+        const x = leftMargin + s * stepWidth + stepWidth * 0.5;
+        const isBeatHead = s % 4 === 0;
+        const beatNum = startBeatNumber + Math.floor(s / 4);
+        const syllable = isBeatHead ? String(beatNum) : subSyllables[s % 4];
+
+        // Guia vertical de tempo
+        html += `<line x1="${x}" y1="42" x2="${x}" y2="195" stroke="${isBeatHead ? '#334155' : '#1e293b'}" stroke-width="${isBeatHead ? '1.6' : '1'}" stroke-dasharray="${isBeatHead ? '' : '3 3'}"/>`;
+
+        // Barra de divisão de compasso quando beats === 8 e s === 16
+        if (s === 16) {
+          const barX = leftMargin + s * stepWidth;
+          html += `<line x1="${barX}" y1="42" x2="${barX}" y2="195" stroke="#94a3b8" stroke-width="2.5"/>`;
+          html += `<text x="${barX + 6}" y="35" fill="#94a3b8" font-size="10" font-weight="700" font-family="JetBrains Mono">2º COMPASSO</text>`;
+        }
+
+        // Cabeçalho do Tempo
+        if (isBeatHead) {
+          html += `<text x="${x}" y="32" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800" font-family="JetBrains Mono">TEMPO ${beatNum}</text>`;
+        }
+
+        // Contagem Rítmica (1 e & a) abaixo do pentagrama
+        if (playerOptions.showCounting) {
+          const isCurrent = s === activeSubIndex;
+          html += `<text id="score-count-${s}" x="${x}" y="222" text-anchor="middle" fill="${isCurrent ? '#fbbf24' : (isBeatHead ? '#e2e8f0' : '#64748b')}" font-size="${isBeatHead ? '13' : '11'}" font-weight="${isBeatHead ? '800' : '600'}" font-family="JetBrains Mono">${syllable}</text>`;
+        }
+      }
+
+      // Linhas Horizontais do Pentagrama
+      staffLinesY.forEach(y => {
+        html += `<line x1="${leftMargin - 10}" y1="${y}" x2="${1100 - rightMargin}" y2="${y}" stroke="#263147" stroke-width="1.5"/>`;
+      });
+
+      // Legenda fixa na margem esquerda
+      staffLabels.forEach(lbl => {
+        html += `<text x="14" y="${lbl.y}" fill="${lbl.color}" font-size="10" font-weight="800" font-family="JetBrains Mono">${lbl.text}</text>`;
+      });
+
+      // Clave de Percussão
+      html += `<rect x="${leftMargin - 22}" y="86" width="5" height="68" fill="#64748b" rx="2"/>`;
+      html += `<rect x="${leftMargin - 13}" y="86" width="5" height="68" fill="#64748b" rx="2"/>`;
+
+      // Desenha as Notas da Virada
+      fill.notes.forEach((note, idx) => {
+        const x = leftMargin + note.sub * stepWidth + stepWidth * 0.5;
+        const y = STAFF_Y_MAP[note.piece] || 132;
+        const color = PIECE_COLOR_MAP[note.piece] || '#fbbf24';
+        const isHitNow = note.sub === activeSubIndex;
+        const radius = isHitNow ? 11.5 : (totalSubs === 32 ? 7.5 : 9.5);
+
+        // Haste da nota (Stem)
+        const stemTopY = Math.min(y - 28, 56);
+        html += `<line x1="${x + radius - 1}" y1="${y}" x2="${x + radius - 1}" y2="${stemTopY}" stroke="${isHitNow ? '#ffffff' : color}" stroke-width="${isHitNow ? '3' : '2'}"/>`;
+
+        // Bandeirola / Feixe indicador de semicolcheia ou colcheia
+        if (note.dur === 1) {
+          html += `<line x1="${x + radius - 1}" y1="${stemTopY}" x2="${x + radius + 9}" y2="${stemTopY + 5}" stroke="${color}" stroke-width="2.5"/>`;
+          html += `<line x1="${x + radius - 1}" y1="${stemTopY + 6}" x2="${x + radius + 9}" y2="${stemTopY + 11}" stroke="${color}" stroke-width="2.5"/>`;
+        } else if (note.dur === 2) {
+          html += `<line x1="${x + radius - 1}" y1="${stemTopY}" x2="${x + radius + 9}" y2="${stemTopY + 6}" stroke="${color}" stroke-width="2.5"/>`;
+        }
+
+        // Cabeça da Nota (X para pratos, Elipse preenchida para tambores)
+        if (note.piece === 'crash' || note.piece === 'hihat') {
+          html += `
+            <g id="score-note-${note.sub}">
+              <circle cx="${x}" cy="${y}" r="${radius + 2}" fill="${isHitNow ? '#fef08a' : '#422006'}" fill-opacity="${isHitNow ? '0.45' : '0.3'}" stroke="${color}" stroke-width="2"/>
+              <line x1="${x - 6}" y1="${y - 6}" x2="${x + 6}" y2="${y + 6}" stroke="${isHitNow ? '#ffffff' : color}" stroke-width="2.5"/>
+              <line x1="${x + 6}" y1="${y - 6}" x2="${x - 6}" y2="${y + 6}" stroke="${isHitNow ? '#ffffff' : color}" stroke-width="2.5"/>
+            </g>
+          `;
+        } else {
+          html += `
+            <g id="score-note-${note.sub}">
+              ${isHitNow ? `<circle cx="${x}" cy="${y}" r="${radius + 6}" fill="${color}" fill-opacity="0.35"/>` : ''}
+              <ellipse cx="${x}" cy="${y}" rx="${radius}" ry="${radius * 0.78}" transform="rotate(-18 ${x} ${y})" fill="${isHitNow ? '#ffffff' : color}" stroke="#090b10" stroke-width="1.5"/>
+            </g>
+          `;
+        }
+
+        // Sinal de Acento (>)
+        if (note.accent) {
+          html += `<text x="${x}" y="${stemTopY - 6}" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="900">&gt;</text>`;
+        }
+
+        // Manulação (D / E / P) abaixo da contagem
+        if (playerOptions.showSticking) {
+          const handBg = note.hand === 'D' ? '#f59e0b' : (note.hand === 'E' ? '#0ea5e9' : '#38bdf8');
+          html += `
+            <rect x="${x - 10}" y="236" width="20" height="20" rx="5" fill="${isHitNow ? '#ffffff' : handBg}" fill-opacity="${isHitNow ? '1' : '0.2'}" stroke="${handBg}" stroke-width="1.5"/>
+            <text x="${x}" y="250" text-anchor="middle" fill="${isHitNow ? '#090b10' : '#f8fafc'}" font-size="11" font-weight="800" font-family="JetBrains Mono">${note.hand}</text>
+          `;
+        }
+      });
+
+      // Cursor Luminoso (Playhead) Deslizante
+      const playheadX = activeSubIndex >= 0
+        ? leftMargin + activeSubIndex * stepWidth + stepWidth * 0.5
+        : leftMargin;
+
+      html += `
+        <g id="score-playhead-group" transform="translate(${playheadX}, 0)">
+          <rect x="-10" y="36" width="20" height="165" fill="url(#playheadGrad)" opacity="0.16" rx="6"/>
+          <line x1="0" y1="34" x2="0" y2="204" stroke="#fbbf24" stroke-width="3"/>
+          <polygon points="-7,34 7,34 0,44" fill="#fbbf24"/>
+        </g>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    /*************************************************************************
+     * 7. MOTOR DE REPRODUÇÃO SINCRONIZADO (GROOVE + VIRADA + SPEED TRAINER)
+     *************************************************************************/
+    function setBPM(val) {
+      currentBPM = Math.max(40, Math.min(150, Number(val)));
+      document.getElementById('bpm-display').textContent = currentBPM;
+      document.getElementById('bpm-slider').value = currentBPM;
+      loadFillIntoPlayer(currentFillId);
+    }
+
+    function adjustBPM(delta) {
+      setBPM(currentBPM + delta);
+    }
+
+    function setPlayMode(mode) {
+      playMode = mode;
+      const btnLoop = document.getElementById('mode-btn-loop');
+      const btnCtx = document.getElementById('mode-btn-context');
+      if (mode === 'fill_only') {
+        btnLoop.className = 'px-3 py-2 rounded-lg text-xs font-bold transition bg-electric-500 text-studio-950';
+        btnCtx.className = 'px-3 py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      } else {
+        btnCtx.className = 'px-3 py-2 rounded-lg text-xs font-bold transition bg-electric-500 text-studio-950';
+        btnLoop.className = 'px-3 py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      }
+      if (isPlaying) {
+        stopPlayback();
+        startPlayback();
+      }
+    }
+
+    function toggleOption(key) {
+      playerOptions[key] = !playerOptions[key];
+      updateOptionButtonsUI();
+      const fill = ALL_100_FILLS.find(f => f.id === currentFillId);
+      if (fill && !isPlaying) renderScoreSVG(fill, -1);
+    }
+
+    function updateOptionButtonsUI() {
+      const map = [
+        { key: 'speedTrainer', btn: 'toggle-speed-trainer', badge: 'badge-speed-trainer' },
+        { key: 'countIn', btn: 'toggle-count-in', badge: 'badge-count-in' },
+        { key: 'metronome', btn: 'toggle-metronome', badge: 'badge-metronome' },
+        { key: 'showSticking', btn: 'toggle-sticking', badge: 'badge-sticking' },
+        { key: 'showCounting', btn: 'toggle-counting', badge: 'badge-counting' }
+      ];
+      map.forEach(item => {
+        const on = playerOptions[item.key];
+        const btnEl = document.getElementById(item.btn);
+        const badgeEl = document.getElementById(item.badge);
+        if (on) {
+          btnEl.className = btnEl.className.replace(/bg-\S+|border-\S+|text-\S+/g, '').trim() + ' bg-electric-500/15 border-electric-500/50 text-white';
+          badgeEl.textContent = 'ON';
+          badgeEl.className = 'text-[10px] font-mono font-bold text-amber-400';
+        } else {
+          btnEl.className = btnEl.className.replace(/bg-\S+|border-\S+|text-\S+/g, '').trim() + ' bg-studio-950 border-studio-800 text-slate-500';
+          badgeEl.textContent = 'OFF';
+          badgeEl.className = 'text-[10px] font-mono text-slate-500';
+        }
+      });
+
+      const counterEl = document.getElementById('speed-trainer-counter');
+      if (playerOptions.speedTrainer) {
+        counterEl.classList.remove('hidden');
+        counterEl.textContent = `Speed Trainer: Ciclo ${(loopRepetitionCount % 4) + 1}/4`;
+      } else {
+        counterEl.classList.add('hidden');
+      }
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      ensureAudioContext();
+      const fill = ALL_100_FILLS.find(f => f.id === currentFillId);
+      if (!fill) return;
+
+      isPlaying = true;
+      loopRepetitionCount = 0;
+      document.getElementById('play-icon').textContent = '⏹';
+      document.getElementById('play-label').textContent = 'PARAR';
+      const playBtn = document.getElementById('btn-play-toggle');
+      playBtn.className = 'flex-1 sm:flex-none bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-6 py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-rose-500/25';
+
+      // Define total de subdivisões do ciclo
+      // Modo 'fill_only': toca apenas a duração da virada em loop
+      // Modo 'musical_context': 4 compassos (64 semicolcheias) -> Groove + Virada + Crash no tempo 1 do novo ciclo
+      if (playMode === 'fill_only') {
+        totalCycleSubs = fill.beats * 4;
+      } else {
+        totalCycleSubs = 64; // 4 compassos completos (16 tempos = 64 semicolcheias)
+      }
+
+      isInCountIn = playerOptions.countIn;
+      countInSubsRemaining = isInCountIn ? 16 : 0; // 1 compasso (4 tempos = 16 semicolcheias) de contagem
+      currentSubIndex = 0;
+      nextNoteTime = audioCtx.currentTime + 0.06;
+      cycleStartTime = nextNoteTime;
+
+      schedulerTimerId = setInterval(schedulerTick, 25);
+      rafId = requestAnimationFrame(updateSmoothPlayhead);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (schedulerTimerId) clearInterval(schedulerTimerId);
+      if (rafId) cancelAnimationFrame(rafId);
+      schedulerTimerId = null;
+      rafId = null;
+
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-label').textContent = 'TOCAR';
+      const playBtn = document.getElementById('btn-play-toggle');
+      if (playBtn) {
+        playBtn.className = 'flex-1 sm:flex-none bg-amber-500 hover:bg-amber-400 text-studio-950 font-extrabold px-6 py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/25';
+      }
+      const pill = document.getElementById('live-status-pill');
+      if (pill) {
+        pill.textContent = 'Pronto para tocar';
+        pill.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-studio-950 border border-studio-700 text-slate-400';
+      }
+
+      const fill = ALL_100_FILLS.find(f => f.id === currentFillId);
+      if (fill) renderScoreSVG(fill, -1);
+    }
+
+    // Agenda notas de áudio e eventos visuais com precisão de Web Audio API
+    function schedulerTick() {
+      if (!isPlaying) return;
+      const lookahead = 0.10; // 100ms
+      while (nextNoteTime < audioCtx.currentTime + lookahead) {
+        const subDuration = (60 / currentBPM) / 4; // duração de 1 semicolcheia
+        scheduleStep(currentSubIndex, nextNoteTime);
+        nextNoteTime += subDuration;
+      }
+    }
+
+    function scheduleStep(subIdx, audioTime) {
+      const fill = ALL_100_FILLS.find(f => f.id === currentFillId);
+      if (!fill) return;
+      const delayMs = Math.max(0, (audioTime - audioCtx.currentTime) * 1000);
+
+      // 1. Modo Count-In (1 compasso de clique antes de começar)
+      if (isInCountIn) {
+        const countStep = 16 - countInSubsRemaining;
+        if (countStep % 4 === 0) {
+          const beatNum = (countStep / 4) + 1;
+          playDrumSound(beatNum === 1 ? 'click_hi' : 'click_lo', audioTime);
+          setTimeout(() => {
+            if (!isPlaying) return;
+            const pill = document.getElementById('live-status-pill');
+            pill.textContent = `⏱️ Contagem Inicial: ${beatNum}...`;
+            pill.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 font-bold';
+          }, delayMs);
+        }
+        countInSubsRemaining--;
+        if (countInSubsRemaining <= 0) {
+          isInCountIn = false;
+          currentSubIndex = 0;
+          cycleStartTime = nextNoteTime;
+        }
+        return;
+      }
+
+      // 2. Clique do Metrônomo nas cabeças de tempo
+      if (playerOptions.metronome && subIdx % 4 === 0) {
+        const isFirstBeatOfBar = subIdx % 16 === 0;
+        playDrumSound(isFirstBeatOfBar ? 'click_hi' : 'click_lo', audioTime);
+      }
+
+      const fillSubsLength = fill.beats * 4; // 8, 16 ou 32
+      const fillStartSubInContext = 64 - fillSubsLength; // Ex.: se virada tem 16 subs (1 compasso), entra na sub 48..63
+
+      if (playMode === 'fill_only') {
+        if (subIdx === 0) {
+          cycleStartTime = audioTime;
+        }
+        // Toca as notas da virada diretamente
+        const matchingNotes = fill.notes.filter(n => n.sub === subIdx);
+        matchingNotes.forEach(note => {
+          playDrumSound(note.piece, audioTime, note.accent);
+        });
+
+        setTimeout(() => {
+          if (!isPlaying) return;
+          const pill = document.getElementById('live-status-pill');
+          pill.textContent = `🔁 Tocando Virada (Tempo ${Math.floor(subIdx / 4) + 1})`;
+          pill.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-bold';
+          renderScoreSVG(fill, subIdx);
+          matchingNotes.forEach(note => animateDrumKitPiece(note.piece));
+        }, delayMs);
+
+      } else {
+        // Modo Contexto Musical (3 compassos de Groove Rock/Pop + Virada + Crash no tempo 1)
+        if (subIdx < fillStartSubInContext) {
+          // Está na levada (Groove Pop/Rock básico: Chimbal nas colcheias, Bumbo nos tempos 1 e 3, Caixa nos tempos 2 e 4)
+          const posInBar = subIdx % 16;
+          const hits = [];
+
+          // Tempo 1 do 1º compasso após a virada tem ataque de Prato Crash + Bumbo!
+          if (subIdx === 0 && loopRepetitionCount > 0) {
+            hits.push({ piece: 'crash', accent: true });
+          } else if (posInBar % 2 === 0) {
+            hits.push({ piece: 'hihat', accent: posInBar % 4 === 0 });
+          }
+
+          if (posInBar === 0 || posInBar === 8 || posInBar === 10) {
+            hits.push({ piece: 'kick', accent: posInBar === 0 });
+          }
+          if (posInBar === 4 || posInBar === 12) {
+            hits.push({ piece: 'snare', accent: true });
+          }
+
+          hits.forEach(h => playDrumSound(h.piece, audioTime, h.accent));
+
+          setTimeout(() => {
+            if (!isPlaying) return;
+            const barNum = Math.floor(subIdx / 16) + 1;
+            const beatInBar = Math.floor(posInBar / 4) + 1;
+            const pill = document.getElementById('live-status-pill');
+            pill.textContent = `🎵 Groove Base — Compasso ${barNum}/3 (Tempo ${beatInBar}) — Prepare a Virada!`;
+            pill.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-electric-500/20 border border-electric-400 text-electric-300 font-bold';
+            renderScoreSVG(fill, -1);
+            hits.forEach(h => animateDrumKitPiece(h.piece));
+          }, delayMs);
+
+        } else {
+          // Está executando a Virada dentro do Contexto Musical!
+          const localFillSub = subIdx - fillStartSubInContext;
+          if (localFillSub === 0) {
+            cycleStartTime = audioTime;
+          }
+          const matchingNotes = fill.notes.filter(n => n.sub === localFillSub);
+          matchingNotes.forEach(note => {
+            playDrumSound(note.piece, audioTime, note.accent);
+          });
+
+          setTimeout(() => {
+            if (!isPlaying) return;
+            const pill = document.getElementById('live-status-pill');
+            pill.textContent = `🔥 AGORA: VIRADA EM AÇÃO!`;
+            pill.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500 text-studio-950 font-extrabold';
+            renderScoreSVG(fill, localFillSub);
+            matchingNotes.forEach(note => animateDrumKitPiece(note.piece));
+          }, delayMs);
+        }
+      }
+
+      // Avança subdivisão e verifica fim de ciclo (para o Speed Trainer)
+      currentSubIndex++;
+      if (currentSubIndex >= totalCycleSubs) {
+        currentSubIndex = 0;
+        loopRepetitionCount++;
+
+        // No modo 'fill_only', nos exercícios do Módulo 10 (Show/Finalização), dá um Crash sutil na virada de loop
+        if (playMode === 'fill_only' && fill.module === 10) {
+          playDrumSound('crash', nextNoteTime, true);
+        }
+
+        // Speed Trainer: aumenta +5 BPM a cada 4 repetições completas
+        if (playerOptions.speedTrainer) {
+          setTimeout(() => {
+            if (!isPlaying) return;
+            if (loopRepetitionCount % 4 === 0 && currentBPM < 150) {
+              setBPM(Math.min(150, currentBPM + 5));
+              showToast(`⚡ Speed Trainer: +5 BPM! Novo andamento: ${currentBPM} BPM`, 'info');
+            }
+            updateOptionButtonsUI();
+          }, delayMs);
+        }
+      }
+    }
+
+    function updateSmoothPlayhead() {
+      if (!isPlaying) return;
+      const playheadEl = document.getElementById('score-playhead-group');
+      const fill = ALL_100_FILLS.find(f => f.id === currentFillId);
+      if (playheadEl && fill && audioCtx && !isInCountIn) {
+        const totalSubs = fill.beats * 4;
+        const fillDurationSec = totalSubs * ((60 / currentBPM) / 4);
+        const elapsed = audioCtx.currentTime - cycleStartTime;
+        if (elapsed >= 0 && elapsed <= fillDurationSec) {
+          const leftMargin = 115;
+          const rightMargin = 40;
+          const usableWidth = 1100 - leftMargin - rightMargin;
+          const progress = Math.min(1, Math.max(0, elapsed / fillDurationSec));
+          const x = leftMargin + progress * usableWidth;
+          playheadEl.setAttribute('transform', `translate(${x}, 0)`);
+        }
+      }
+      rafId = requestAnimationFrame(updateSmoothPlayhead);
+    }
+
+    /*************************************************************************
+     * 8. INICIALIZAÇÃO AUTOMÁTICA E SUPORTE A ?code=DRUM-XXXX NA URL
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      // Verifica se há código de acesso direto na URL (?code=BATERA01)
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = params.get('code');
+      if (urlCode) {
+        const cleanCode = urlCode.trim().toUpperCase();
+        const student = DB.students.find(s => s.code.toUpperCase() === cleanCode);
+        if (student && student.active) {
+          loginAsStudent(student);
+          return;
+        } else {
+          showToast(`Código na URL (${cleanCode}) inválido ou inativo.`, 'error');
+        }
+      }
+
+      // Restaura sessão anterior se existir
+      try {
+        const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY));
+        if (savedSession && savedSession.role === 'teacher') {
+          currentSession = savedSession;
+          openView('admin');
+          return;
+        } else if (savedSession && savedSession.role === 'student') {
+          const stu = DB.students.find(s => s.id === savedSession.studentId);
+          if (stu && stu.active) {
+            currentSession = savedSession;
+            openView('student');
+            return;
+          }
+        }
+      } catch (e) {}
+
+      openView('login');
+    });
+  </script>
+</body>
+</html>
