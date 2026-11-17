@@ -87,253 +87,13 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- =====================================================================
-       VIEW 1: TELA DE LOGIN (ALUNO & PROFESSOR)
+       ESTÚDIO PRINCIPAL (ACESSO LIVRE E ABERTO PARA QUALQUER USUÁRIO)
        ===================================================================== -->
-  <section id="view-login" class="min-h-screen flex flex-col justify-between p-4 sm:p-8 relative overflow-hidden">
-    <!-- Background Studio Decor -->
-    <div class="absolute -top-32 -left-32 w-96 h-96 bg-electric-500/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-    <!-- Header bar -->
-    <div class="max-w-6xl w-full mx-auto flex items-center justify-between z-10">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-          <svg class="w-6 h-6 text-studio-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path stroke-linecap="round" d="M3.6 9h16.8M3.6 15h16.8M12 3v18"></path>
-          </svg>
-        </div>
-        <div>
-          <span class="text-xl font-extrabold tracking-tight text-white">DrumFill <span class="text-amber-400">Academy</span></span>
-          <p class="text-xs text-slate-400">Treinador Interativo de Viradas na Bateria</p>
-        </div>
-      </div>
-      <button onclick="switchLoginTab('teacher')" class="text-xs sm:text-sm font-medium text-slate-400 hover:text-electric-400 transition flex items-center gap-1.5 bg-studio-900/90 border border-studio-700 px-3.5 py-2 rounded-lg">
-        <svg class="w-4 h-4 text-electric-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-        Área do Professor (Gestão de Acesso)
-      </button>
-    </div>
-
-    <!-- Main Login Card -->
-    <div class="max-w-md w-full mx-auto my-auto py-8 z-10">
-      <div class="bg-studio-900/95 border border-studio-700 rounded-2xl shadow-2xl p-6 sm:p-8 backdrop-blur-md">
-        
-        <!-- Tabs: Aluno vs Professor -->
-        <div class="grid grid-cols-2 gap-1 p-1 bg-studio-950 rounded-xl mb-6 border border-studio-800">
-          <button id="tab-btn-student" onclick="switchLoginTab('student')" class="py-2.5 text-sm font-bold rounded-lg transition bg-amber-500 text-studio-950 shadow">
-            Acesso do Aluno
-          </button>
-          <button id="tab-btn-teacher" onclick="switchLoginTab('teacher')" class="py-2.5 text-sm font-bold rounded-lg transition text-slate-400 hover:text-white">
-            Professor / Admin
-          </button>
-        </div>
-
-        <!-- FORM ALUNO -->
-        <div id="login-panel-student" class="space-y-5">
-          <div>
-            <h1 class="text-2xl font-extrabold text-white">Bem-vindo ao Estúdio!</h1>
-            <p class="text-sm text-slate-400 mt-1">Entre com seu Código Exclusivo ou Login e Senha para treinar suas viradas.</p>
-          </div>
-
-          <!-- Opção 1: Código de Acesso Exclusivo -->
-          <form onsubmit="handleStudentCodeLogin(event)" class="bg-studio-950/90 border border-studio-700/80 rounded-xl p-4 space-y-3">
-            <label class="block text-xs font-bold uppercase tracking-wider text-amber-400">Acesso Rápido por Código Exclusivo</label>
-            <div class="flex gap-2">
-              <input id="input-access-code" type="text" placeholder="Ex: BATERA01" class="w-full bg-studio-900 border border-studio-700 focus:border-amber-400 rounded-lg px-3.5 py-2.5 text-white font-mono uppercase tracking-wider text-sm outline-none transition" />
-              <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-studio-950 font-bold px-4 py-2.5 rounded-lg text-sm transition whitespace-nowrap shadow-lg shadow-amber-500/20">
-                Entrar
-              </button>
-            </div>
-          </form>
-
-          <div class="relative flex py-1 items-center">
-            <div class="flex-grow border-t border-studio-700"></div>
-            <span class="flex-shrink mx-3 text-xs uppercase text-slate-500 font-semibold">OU LOGIN E SENHA</span>
-            <div class="flex-grow border-t border-studio-700"></div>
-          </div>
-
-          <!-- Opção 2: Login e Senha -->
-          <form onsubmit="handleStudentCredentialsLogin(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Usuário / Login</label>
-              <input id="input-student-user" type="text" placeholder="aluno1" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Senha</label>
-              <input id="input-student-pass" type="password" placeholder="••••••" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
-            </div>
-            <button type="submit" class="w-full bg-electric-500 hover:bg-electric-400 text-studio-950 font-bold py-2.5 rounded-lg text-sm transition shadow-lg shadow-electric-500/20">
-              Acessar com Login e Senha
-            </button>
-          </form>
-        </div>
-
-        <!-- FORM PROFESSOR -->
-        <div id="login-panel-teacher" class="space-y-5 hidden">
-          <div>
-            <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
-              <span class="text-electric-400">Painel do Professor</span>
-            </h2>
-            <p class="text-sm text-slate-400 mt-1">Gerencie alunos, libere módulos e acompanhe recordes de BPM.</p>
-          </div>
-          <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Login do Professor</label>
-              <input id="input-teacher-user" type="text" placeholder="admin" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Senha Administrativa</label>
-              <input id="input-teacher-pass" type="password" placeholder="•••••••" class="w-full bg-studio-950 border border-studio-700 focus:border-electric-400 rounded-lg px-3.5 py-2.5 text-white text-sm outline-none transition" />
-            </div>
-            <button type="submit" class="w-full bg-electric-500 hover:bg-electric-400 text-studio-950 font-bold py-3 rounded-lg text-sm transition shadow-lg shadow-electric-500/20">
-              Entrar no Painel de Gestão
-            </button>
-          </form>
-        </div>
-
-        <!-- Box de Demonstração (Credenciais para Teste Imediato) -->
-        <div class="mt-6 pt-5 border-t border-studio-800">
-          <div class="bg-studio-950/90 border border-electric-500/30 rounded-xl p-3.5 text-xs space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-electric-400 uppercase tracking-wider flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-electric-400 animate-pulse"></span>
-                Credenciais de Teste Imediato
-              </span>
-              <span class="text-[11px] text-slate-400">Clique para preencher</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-              <button type="button" onclick="quickFillDemo('student')" class="text-left p-2 rounded-lg bg-studio-900 hover:bg-studio-800 border border-studio-700 transition group">
-                <div class="font-bold text-amber-400 group-hover:underline">🥁 Aluno Demo</div>
-                <div class="text-slate-300 font-mono text-[11px] mt-0.5">Código: <b>BATERA01</b></div>
-                <div class="text-slate-400 font-mono text-[11px]">Login: <b>aluno1</b> | Senha: <b>123</b></div>
-              </button>
-              <button type="button" onclick="quickFillDemo('teacher')" class="text-left p-2 rounded-lg bg-studio-900 hover:bg-studio-800 border border-studio-700 transition group">
-                <div class="font-bold text-electric-400 group-hover:underline">🎓 Professor Admin</div>
-                <div class="text-slate-300 font-mono text-[11px] mt-0.5">Login: <b>admin</b></div>
-                <div class="text-slate-400 font-mono text-[11px]">Senha: <b>prof123</b></div>
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="max-w-6xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2 z-10">
-      <span>DrumFill Academy v2.5 — Web Audio Synthesizer & Interactive Drum Score</span>
-      <button onclick="switchLoginTab('teacher')" class="hover:text-electric-400 underline">Área do Professor (Gestão de Acesso)</button>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       VIEW 2: PAINEL DE GESTÃO DO PROFESSOR (/admin)
-       ===================================================================== -->
-  <section id="view-admin" class="min-h-screen flex flex-col hidden bg-studio-950">
-    <!-- Topbar Professor -->
-    <header class="bg-studio-900 border-b border-studio-800 px-4 sm:px-8 py-4 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-electric-500/20 border border-electric-500/40 flex items-center justify-center text-electric-400 font-bold">
-            🎓
-          </div>
-          <div>
-            <h1 class="text-lg font-extrabold text-white">Painel de Gestão do Professor</h1>
-            <p class="text-xs text-slate-400">Controle de alunos, liberação dos 10 módulos e acompanhamento de evolução</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button onclick="exportDatabaseJSON()" class="bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-600 px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
-            <span>⬇️</span> Exportar Backup (JSON)
-          </button>
-          <label class="bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-600 px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
-            <span>⬆️</span> Importar Backup (JSON)
-            <input type="file" accept=".json" onchange="importDatabaseJSON(event)" class="hidden" />
-          </label>
-          <button onclick="logout()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 px-3.5 py-2 rounded-lg text-xs font-bold transition">
-            Sair
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <div class="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-8 flex-1">
-      <!-- Resumo Rápido -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="admin-stats-cards"></div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Coluna Esquerda: Cadastro de Novo Aluno -->
-        <div class="lg:col-span-4">
-          <div class="bg-studio-900 border border-studio-800 rounded-2xl p-5 space-y-4 sticky top-24">
-            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-              Cadastrar Novo Aluno
-            </h2>
-            <form onsubmit="handleCreateStudent(event)" class="space-y-3.5">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Nome Completo do Aluno</label>
-                <input id="new-student-name" required type="text" placeholder="Ex: Lucas Batera" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-xs text-slate-400 mb-1">Login</label>
-                  <input id="new-student-login" required type="text" placeholder="lucas" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
-                </div>
-                <div>
-                  <label class="block text-xs text-slate-400 mb-1">Senha</label>
-                  <input id="new-student-pass" required type="text" placeholder="1234" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-amber-400" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Código de Acesso Exclusivo (Automático)</label>
-                <div class="flex gap-2">
-                  <input id="new-student-code" required type="text" readonly class="w-full bg-studio-950 border border-studio-700 rounded-lg px-3 py-2 text-sm font-mono font-bold text-amber-400" />
-                  <button type="button" onclick="generateNewStudentCodeInput()" class="bg-studio-800 hover:bg-studio-700 px-3 rounded-lg text-xs text-slate-300 border border-studio-700" title="Gerar outro código">
-                    🔄
-                  </button>
-                </div>
-              </div>
-              <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-studio-950 font-bold py-2.5 rounded-xl text-sm transition shadow-lg shadow-amber-500/20">
-                + Cadastrar Aluno
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Coluna Direita: Lista de Alunos & Gestão Detalhada -->
-        <div class="lg:col-span-8 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-extrabold text-white">Alunos Cadastrados e Desempenho</h2>
-            <span class="text-xs text-slate-400">Clique nos módulos para liberar/bloquear</span>
-          </div>
-          <div id="admin-students-list" class="space-y-4"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Detalhes de Exercícios do Aluno -->
-    <div id="modal-student-details" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-      <div class="bg-studio-900 border border-studio-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl">
-        <div class="p-5 border-b border-studio-800 flex items-center justify-between">
-          <div>
-            <h3 id="modal-student-title" class="text-lg font-extrabold text-white">Relatório de Viradas</h3>
-            <p id="modal-student-subtitle" class="text-xs text-slate-400"></p>
-          </div>
-          <button onclick="closeStudentDetailsModal()" class="text-slate-400 hover:text-white bg-studio-800 px-3 py-1.5 rounded-lg text-sm font-bold">✕ Fechar</button>
-        </div>
-        <div id="modal-student-body" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       VIEW 3: ESTÚDIO DO ALUNO (TREINADOR DE VIRADAS)
-       ===================================================================== -->
-  <section id="view-student" class="min-h-screen flex flex-col hidden bg-studio-950">
+  <section id="view-student" class="min-h-screen flex flex-col bg-studio-950">
     <!-- Top Navigation Bar -->
     <header class="bg-studio-900/95 border-b border-studio-800 px-3 sm:px-6 py-3 sticky top-0 z-30 backdrop-blur-md">
       <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand + Active Student -->
+        <!-- Brand + Status -->
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-studio-950 font-extrabold shadow">
             🥁
@@ -341,7 +101,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-white text-sm sm:text-base">DrumFill <span class="text-amber-400">Academy</span></span>
-              <span id="student-badge-name" class="text-xs bg-studio-800 border border-studio-700 text-electric-400 px-2.5 py-0.5 rounded-full font-semibold"></span>
+              <span id="student-badge-name" class="text-xs bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 px-2.5 py-0.5 rounded-full font-semibold">Acesso Livre • 100 Viradas</span>
             </div>
             <div class="flex items-center gap-3 text-[11px] text-slate-400 mt-0.5">
               <span id="student-overall-progress-text">Progresso: 0/100 viradas (0%)</span>
@@ -350,9 +110,9 @@
           </div>
         </div>
 
-        <!-- Global Progress Bar & Logout -->
-        <div class="flex items-center gap-3">
-          <div class="hidden md:flex flex-col w-44">
+        <!-- Global Progress Bar & Backup/Reset -->
+        <div class="flex items-center gap-2.5">
+          <div class="hidden md:flex flex-col w-44 mr-1">
             <div class="flex justify-between text-[10px] text-slate-400 mb-1">
               <span>DOMÍNIO DO CURSO</span>
               <span id="student-progress-pct" class="font-mono text-amber-400 font-bold">0%</span>
@@ -362,8 +122,15 @@
             </div>
           </div>
 
-          <button onclick="logout()" class="bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-            Sair
+          <button onclick="exportProgressJSON()" title="Salvar seu progresso em arquivo JSON" class="bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            ⬇️ Salvar Backup
+          </button>
+          <label title="Carregar progresso de um arquivo JSON" class="bg-studio-800 hover:bg-studio-700 text-slate-300 border border-studio-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            ⬆️ Importar
+            <input type="file" accept=".json" onchange="importProgressJSON(event)" class="hidden" />
+          </label>
+          <button onclick="resetAllProgress()" title="Zerar progresso salvo neste navegador" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">
+            ↺ Zerar
           </button>
         </div>
       </div>
@@ -1237,77 +1004,33 @@
     ];
 
     /*************************************************************************
-     * 2. PERSISTÊNCIA LOCAL (LOCALSTORAGE), AUTENTICAÇÃO E GESTÃO DE ALUNOS
+     * 2. PERSISTÊNCIA LOCAL DE PROGRESSO (ACESSO LIVRE PARA QUALQUER USUÁRIO)
      *************************************************************************/
-    const STORAGE_KEY = 'DRUMFILL_ACADEMY_DB_V2';
-    const SESSION_KEY = 'DRUMFILL_ACADEMY_SESSION_V2';
+    const STORAGE_KEY = 'DRUMFILL_ACADEMY_OPEN_PROGRESS_V1';
 
-    function getDefaultDatabase() {
-      return {
-        teacher: {
-          login: 'admin',
-          pass: 'prof123'
-        },
-        students: [
-          {
-            id: 'stu_demo_1',
-            name: 'Aluno Demonstração',
-            login: 'aluno1',
-            pass: '123',
-            code: 'BATERA01',
-            active: true,
-            unlockedModules: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-            // Progresso inicial demonstrativo
-            progress: {
-              1: { mastered: true, maxBpm: 100 },
-              2: { mastered: true, maxBpm: 95 },
-              6: { mastered: true, maxBpm: 90 }
-            }
-          },
-          {
-            id: 'stu_demo_2',
-            name: 'Mariana Souza (Iniciante)',
-            login: 'mariana',
-            pass: '1234',
-            code: 'DRUM-4821',
-            active: true,
-            unlockedModules: [1, 2, 3, 4],
-            progress: {
-              1: { mastered: true, maxBpm: 85 }
-            }
-          }
-        ]
-      };
-    }
+    let userProgress = loadProgress(); // { [fillId]: { mastered: true, maxBpm: number } }
 
-    let DB = loadDatabase();
-    let currentSession = null; // { role: 'student' | 'teacher', studentId?: string }
-
-    function loadDatabase() {
+    function loadProgress() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const def = getDefaultDatabase();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
-          return def;
-        }
+        if (!raw) return {};
         const parsed = JSON.parse(raw);
-        if (!parsed.students || !parsed.teacher) throw new Error('Invalid DB');
-        return parsed;
+        return (parsed && typeof parsed === 'object') ? parsed : {};
       } catch (e) {
-        const def = getDefaultDatabase();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
-        return def;
+        return {};
       }
     }
 
-    function saveDatabase() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
     }
 
     function getActiveStudent() {
-      if (!currentSession || currentSession.role !== 'student') return null;
-      return DB.students.find(s => s.id === currentSession.studentId) || null;
+      return {
+        name: 'Acesso Livre',
+        unlockedModules: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        progress: userProgress
+      };
     }
 
     function showToast(msg, type = 'info') {
@@ -1328,437 +1051,44 @@
       }, 3200);
     }
 
-    // Troca de Abas no Login
-    function switchLoginTab(tab) {
-      const btnStudent = document.getElementById('tab-btn-student');
-      const btnTeacher = document.getElementById('tab-btn-teacher');
-      const panelStudent = document.getElementById('login-panel-student');
-      const panelTeacher = document.getElementById('login-panel-teacher');
-
-      if (tab === 'student') {
-        btnStudent.className = 'py-2.5 text-sm font-bold rounded-lg transition bg-amber-500 text-studio-950 shadow';
-        btnTeacher.className = 'py-2.5 text-sm font-bold rounded-lg transition text-slate-400 hover:text-white';
-        panelStudent.classList.remove('hidden');
-        panelTeacher.classList.add('hidden');
-      } else {
-        btnTeacher.className = 'py-2.5 text-sm font-bold rounded-lg transition bg-electric-500 text-studio-950 shadow';
-        btnStudent.className = 'py-2.5 text-sm font-bold rounded-lg transition text-slate-400 hover:text-white';
-        panelTeacher.classList.remove('hidden');
-        panelStudent.classList.add('hidden');
-      }
-    }
-
-    function quickFillDemo(role) {
-      if (role === 'student') {
-        switchLoginTab('student');
-        document.getElementById('input-access-code').value = 'BATERA01';
-        document.getElementById('input-student-user').value = 'aluno1';
-        document.getElementById('input-student-pass').value = '123';
-        showToast('Credenciais de Aluno Demo preenchidas! Clique em Entrar.', 'info');
-      } else {
-        switchLoginTab('teacher');
-        document.getElementById('input-teacher-user').value = 'admin';
-        document.getElementById('input-teacher-pass').value = 'prof123';
-        showToast('Credenciais de Professor preenchidas! Clique em Entrar.', 'info');
-      }
-    }
-
-    function handleStudentCodeLogin(e) {
-      e.preventDefault();
-      const code = document.getElementById('input-access-code').value.trim().toUpperCase();
-      if (!code) return showToast('Digite o Código de Acesso Exclusivo.', 'warn');
-      const student = DB.students.find(s => s.code.toUpperCase() === code);
-      if (!student) return showToast('Código de acesso não encontrado.', 'error');
-      if (!student.active) return showToast('Acesso deste aluno está desativado pelo professor.', 'error');
-      loginAsStudent(student);
-    }
-
-    function handleStudentCredentialsLogin(e) {
-      e.preventDefault();
-      const login = document.getElementById('input-student-user').value.trim().toLowerCase();
-      const pass = document.getElementById('input-student-pass').value.trim();
-      const student = DB.students.find(s => s.login.toLowerCase() === login && s.pass === pass);
-      if (!student) return showToast('Usuário ou senha de aluno inválidos.', 'error');
-      if (!student.active) return showToast('Acesso deste aluno está desativado pelo professor.', 'error');
-      loginAsStudent(student);
-    }
-
-    function handleTeacherLogin(e) {
-      e.preventDefault();
-      const user = document.getElementById('input-teacher-user').value.trim().toLowerCase();
-      const pass = document.getElementById('input-teacher-pass').value.trim();
-      if (user === DB.teacher.login.toLowerCase() && pass === DB.teacher.pass) {
-        currentSession = { role: 'teacher' };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
-        openView('admin');
-        showToast('Bem-vindo ao Painel do Professor!', 'success');
-      } else {
-        showToast('Credenciais de professor incorretas.', 'error');
-      }
-    }
-
-    function loginAsStudent(student) {
-      currentSession = { role: 'student', studentId: student.id };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
-      openView('student');
-      showToast(`Bem-vindo(a), ${student.name}! Bons treinos!`, 'success');
-    }
-
-    function logout() {
-      stopPlayback();
-      currentSession = null;
-      localStorage.removeItem(SESSION_KEY);
-      // Limpa ?code= da URL sem recarregar
-      if (window.location.search.includes('code=')) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-      openView('login');
-      showToast('Sessão encerrada com segurança.', 'info');
-    }
-
-    function openView(viewName) {
-      document.getElementById('view-login').classList.add('hidden');
-      document.getElementById('view-admin').classList.add('hidden');
-      document.getElementById('view-student').classList.add('hidden');
-
-      if (viewName === 'login') {
-        document.getElementById('view-login').classList.remove('hidden');
-      } else if (viewName === 'admin') {
-        document.getElementById('view-admin').classList.remove('hidden');
-        generateNewStudentCodeInput();
-        renderAdminDashboard();
-      } else if (viewName === 'student') {
-        document.getElementById('view-student').classList.remove('hidden');
-        initStudentStudio();
-      }
-    }
-
-    /*************************************************************************
-     * 3. PAINEL DE GESTÃO DO PROFESSOR (/admin)
-     *************************************************************************/
-    function generateUniqueCode() {
-      const chars = '0123456789';
-      let code = 'DRUM-';
-      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      if (DB.students.some(s => s.code === code)) return generateUniqueCode();
-      return code;
-    }
-
-    function generateNewStudentCodeInput() {
-      const input = document.getElementById('new-student-code');
-      if (input) input.value = generateUniqueCode();
-    }
-
-    function handleCreateStudent(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-student-name').value.trim();
-      const login = document.getElementById('new-student-login').value.trim().toLowerCase();
-      const pass = document.getElementById('new-student-pass').value.trim();
-      const code = document.getElementById('new-student-code').value.trim().toUpperCase();
-
-      if (DB.students.some(s => s.login.toLowerCase() === login)) {
-        return showToast('Já existe um aluno com este login.', 'error');
-      }
-
-      const newStudent = {
-        id: 'stu_' + Date.now(),
-        name,
-        login,
-        pass,
-        code,
-        active: true,
-        unlockedModules: [1, 2], // Por padrão libera os 2 primeiros módulos (professor pode liberar todos)
-        progress: {}
-      };
-
-      DB.students.push(newStudent);
-      saveDatabase();
-      e.target.reset();
-      generateNewStudentCodeInput();
-      renderAdminDashboard();
-      showToast(`Aluno "${name}" cadastrado com código ${code}!`, 'success');
-    }
-
-    function toggleStudentModule(studentId, moduleId) {
-      const stu = DB.students.find(s => s.id === studentId);
-      if (!stu) return;
-      const idx = stu.unlockedModules.indexOf(moduleId);
-      if (idx >= 0) {
-        if (stu.unlockedModules.length === 1) {
-          return showToast('O aluno precisa ter pelo menos 1 módulo liberado.', 'warn');
-        }
-        stu.unlockedModules.splice(idx, 1);
-      } else {
-        stu.unlockedModules.push(moduleId);
-        stu.unlockedModules.sort((a, b) => a - b);
-      }
-      saveDatabase();
-      renderAdminDashboard();
-    }
-
-    function unlockAllModulesForStudent(studentId, unlockAll) {
-      const stu = DB.students.find(s => s.id === studentId);
-      if (!stu) return;
-      stu.unlockedModules = unlockAll ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [1];
-      saveDatabase();
-      renderAdminDashboard();
-      showToast(unlockAll ? `Todos os 10 módulos liberados para ${stu.name}!` : `Apenas Módulo 1 mantido para ${stu.name}.`, 'info');
-    }
-
-    function toggleStudentActive(studentId) {
-      const stu = DB.students.find(s => s.id === studentId);
-      if (!stu) return;
-      stu.active = !stu.active;
-      saveDatabase();
-      renderAdminDashboard();
-      showToast(`Acesso de ${stu.name} ${stu.active ? 'ativado' : 'bloqueado'}.`, stu.active ? 'success' : 'warn');
-    }
-
-    function promptChangeStudentPassword(studentId) {
-      const stu = DB.students.find(s => s.id === studentId);
-      if (!stu) return;
-      const newPass = prompt(`Nova senha para ${stu.name} (Login: ${stu.login}):`, stu.pass);
-      if (newPass !== null && newPass.trim() !== '') {
-        stu.pass = newPass.trim();
-        saveDatabase();
-        renderAdminDashboard();
-        showToast(`Senha de ${stu.name} atualizada!`, 'success');
-      }
-    }
-
-    function deleteStudent(studentId) {
-      const stu = DB.students.find(s => s.id === studentId);
-      if (!stu) return;
-      if (!confirm(`Deseja realmente remover o aluno "${stu.name}"?`)) return;
-      DB.students = DB.students.filter(s => s.id !== studentId);
-      saveDatabase();
-      renderAdminDashboard();
-      showToast('Aluno removido.', 'info');
-    }
-
-    function copyStudentAccessLink(code) {
-      const baseUrl = window.location.href.split('?')[0];
-      const fullLink = `${baseUrl}?code=${encodeURIComponent(code)}`;
-      const textToCopy = `🥁 DrumFill Academy — Código de Acesso: ${code} | Link Direto: ${fullLink}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullLink).then(() => {
-          showToast(`Link copiado! (${fullLink})`, 'success');
-        }).catch(() => {
-          prompt('Copie o link de acesso direto abaixo:', textToCopy);
-        });
-      } else {
-        prompt('Copie o link de acesso direto abaixo:', textToCopy);
-      }
-    }
-
-    function renderAdminDashboard() {
-      const statsEl = document.getElementById('admin-stats-cards');
-      const listEl = document.getElementById('admin-students-list');
-
-      const totalStudents = DB.students.length;
-      const activeStudents = DB.students.filter(s => s.active).length;
-      let totalMasteredAll = 0;
-      DB.students.forEach(s => {
-        totalMasteredAll += Object.values(s.progress || {}).filter(p => p && p.mastered).length;
-      });
-
-      statsEl.innerHTML = `
-        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400 font-semibold">Total de Alunos</div>
-            <div class="text-2xl font-extrabold text-white mt-0.5">${totalStudents} <span class="text-xs font-normal text-emerald-400">(${activeStudents} ativos)</span></div>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-electric-500/10 text-electric-400 flex items-center justify-center text-lg">👥</div>
-        </div>
-        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400 font-semibold">Acervo Pedagógico</div>
-            <div class="text-2xl font-extrabold text-amber-400 mt-0.5">100 Viradas <span class="text-xs font-normal text-slate-400">(10 Módulos)</span></div>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg">🥁</div>
-        </div>
-        <div class="bg-studio-900 border border-studio-800 rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-slate-400 font-semibold">Viradas Dominadas (Turma)</div>
-            <div class="text-2xl font-extrabold text-emerald-400 mt-0.5">${totalMasteredAll} <span class="text-xs font-normal text-slate-400">concluídas</span></div>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg">🏆</div>
-        </div>
-      `;
-
-      listEl.innerHTML = DB.students.map(stu => {
-        const entries = Object.entries(stu.progress || {});
-        const masteredCount = entries.filter(([, v]) => v && v.mastered).length;
-        const pct = Math.round((masteredCount / 100) * 100);
-        const maxBpmRecord = entries.reduce((acc, [, v]) => Math.max(acc, (v && v.maxBpm) || 0), 0);
-
-        const moduleButtons = MODULES_META.map(m => {
-          const isUnlocked = stu.unlockedModules.includes(m.id);
-          return `
-            <button onclick="toggleStudentModule('${stu.id}', ${m.id})"
-              title="${m.title} — Clique para ${isUnlocked ? 'Bloquear' : 'Liberar'}"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border transition ${
-                isUnlocked
-                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30'
-                  : 'bg-studio-950 border-studio-800 text-slate-500 hover:text-slate-300'
-              }">
-              ${isUnlocked ? '🔓' : '🔒'} M${m.id}
-            </button>
-          `;
-        }).join('');
-
-        return `
-          <div class="bg-studio-900 border ${stu.active ? 'border-studio-800' : 'border-rose-500/40 opacity-75'} rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-base font-extrabold text-white">${stu.name}</h3>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${stu.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                    ${stu.active ? 'Ativo' : 'Bloqueado'}
-                  </span>
-                </div>
-                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-1 font-mono">
-                  <span>Login: <b class="text-slate-200">${stu.login}</b></span>
-                  <span>Senha: <b class="text-slate-200">${stu.pass}</b></span>
-                  <span>Código: <b class="text-amber-400">${stu.code}</b></span>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="copyStudentAccessLink('${stu.code}')" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                  🔗 Copiar Link/Código
-                </button>
-                <button onclick="openStudentDetailsModal('${stu.id}')" class="bg-electric-500/20 hover:bg-electric-500/30 text-electric-300 border border-electric-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                  📊 Ver Desempenho (${masteredCount}/100)
-                </button>
-                <button onclick="promptChangeStudentPassword('${stu.id}')" class="bg-studio-800 hover:bg-studio-700 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
-                  🔑 Senha
-                </button>
-                <button onclick="toggleStudentActive('${stu.id}')" class="bg-studio-800 hover:bg-studio-700 text-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
-                  ${stu.active ? '⏸ Desativar' : '▶ Ativar'}
-                </button>
-                <button onclick="deleteStudent('${stu.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
-                  🗑
-                </button>
-              </div>
-            </div>
-
-            <!-- Barra de Progresso e Recorde -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-studio-950 border border-studio-800 rounded-xl p-3">
-              <div class="sm:col-span-2 flex flex-col justify-center">
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-slate-400">Progresso Geral do Curso</span>
-                  <span class="font-mono font-bold text-amber-400">${masteredCount}/100 viradas (${pct}%)</span>
-                </div>
-                <div class="w-full h-2 bg-studio-900 rounded-full overflow-hidden">
-                  <div class="h-full bg-gradient-to-r from-electric-500 to-amber-400" style="width: ${pct}%"></div>
-                </div>
-              </div>
-              <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 sm:border-l border-studio-800 pt-2 sm:pt-0 sm:pl-3">
-                <div class="text-right">
-                  <div class="text-[10px] uppercase text-slate-400">Recorde Máximo</div>
-                  <div class="font-mono text-sm font-extrabold text-electric-400">${maxBpmRecord ? maxBpmRecord + ' BPM' : '— BPM'}</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Liberação de Módulos -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-slate-400 font-semibold">Controle de Módulos Liberados (${stu.unlockedModules.length}/10):</span>
-                <div class="flex gap-2">
-                  <button onclick="unlockAllModulesForStudent('${stu.id}', true)" class="text-[11px] text-emerald-400 hover:underline font-semibold">Liberar Todos</button>
-                  <span class="text-slate-600">|</span>
-                  <button onclick="unlockAllModulesForStudent('${stu.id}', false)" class="text-[11px] text-slate-400 hover:underline">Apenas M1</button>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${moduleButtons}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openStudentDetailsModal(studentId) {
-      const stu = DB.students.find(s => s.id === studentId);
-      if (!stu) return;
-      document.getElementById('modal-student-title').textContent = `Desempenho Detalhado — ${stu.name}`;
-      document.getElementById('modal-student-subtitle').textContent = `Código: ${stu.code} | Viradas Dominadas e BPM Máximo por Módulo`;
-
-      const body = document.getElementById('modal-student-body');
-      body.innerHTML = MODULES_META.map(mod => {
-        const modFills = ALL_100_FILLS.filter(f => f.module === mod.id);
-        const doneInMod = modFills.filter(f => stu.progress[f.id]?.mastered).length;
-        return `
-          <div class="bg-studio-950 border border-studio-800 rounded-xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm text-white">${mod.title}</span>
-              <span class="text-xs font-mono px-2 py-0.5 rounded bg-studio-800 text-amber-400">${doneInMod}/10 concluídas</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              ${modFills.map(f => {
-                const st = stu.progress[f.id];
-                const isDone = st && st.mastered;
-                const bpm = st && st.maxBpm ? `${st.maxBpm} BPM` : '—';
-                return `
-                  <div class="p-2 rounded-lg border text-xs ${isDone ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200' : 'bg-studio-900 border-studio-800 text-slate-400'}">
-                    <div class="flex items-center justify-between font-mono font-bold">
-                      <span>#${String(f.id).padStart(2, '0')}</span>
-                      <span>${isDone ? '✔' : '○'}</span>
-                    </div>
-                    <div class="truncate text-[11px] mt-0.5" title="${f.title}">${f.title}</div>
-                    <div class="font-mono text-[10px] text-electric-400 mt-1">Máx: ${bpm}</div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const modal = document.getElementById('modal-student-details');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeStudentDetailsModal() {
-      const modal = document.getElementById('modal-student-details');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function exportDatabaseJSON() {
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(DB, null, 2));
+    function exportProgressJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(userProgress, null, 2));
       const a = document.createElement('a');
       a.setAttribute('href', dataStr);
-      a.setAttribute('download', `drumfill_academy_backup_${new Date().toISOString().slice(0,10)}.json`);
+      a.setAttribute('download', `drumfill_progresso_${new Date().toISOString().slice(0,10)}.json`);
       document.body.appendChild(a);
       a.click();
       a.remove();
-      showToast('Backup JSON exportado com sucesso!', 'success');
+      showToast('Backup do seu progresso exportado com sucesso!', 'success');
     }
 
-    function importDatabaseJSON(event) {
+    function importProgressJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const imported = JSON.parse(e.target.result);
-          if (!imported.students || !Array.isArray(imported.students)) {
+          if (!imported || typeof imported !== 'object') {
             throw new Error('Formato inválido');
           }
-          DB = imported;
-          saveDatabase();
-          renderAdminDashboard();
-          showToast('Base de alunos importada com sucesso!', 'success');
+          userProgress = imported.progress && typeof imported.progress === 'object' ? imported.progress : imported;
+          saveProgress();
+          initStudentStudio();
+          showToast('Progresso importado com sucesso!', 'success');
         } catch (err) {
           showToast('Erro ao importar arquivo JSON.', 'error');
         }
       };
       reader.readAsText(file);
+    }
+
+    function resetAllProgress() {
+      if (!confirm('Deseja zerar o progresso de viradas dominadas e recordes de BPM salvos neste navegador?')) return;
+      userProgress = {};
+      saveProgress();
+      initStudentStudio();
+      showToast('Progresso zerado com sucesso.', 'info');
     }
 
     /*************************************************************************
@@ -1998,13 +1328,6 @@
     let loopRepetitionCount = 0;
 
     function initStudentStudio() {
-      const stu = getActiveStudent();
-      if (!stu) return logout();
-
-      // Garante que o módulo selecionado esteja desbloqueado
-      if (!stu.unlockedModules.includes(currentModuleId)) {
-        currentModuleId = stu.unlockedModules[0] || 1;
-      }
       const firstFillOfMod = ALL_100_FILLS.find(f => f.module === currentModuleId);
       if (firstFillOfMod) currentFillId = firstFillOfMod.id;
 
@@ -2017,9 +1340,7 @@
 
     function renderStudentHeaderAndMedals() {
       const stu = getActiveStudent();
-      if (!stu) return;
-
-      document.getElementById('student-badge-name').textContent = `${stu.name} (${stu.code})`;
+      document.getElementById('student-badge-name').textContent = 'Acesso Livre • 10 Módulos Liberados';
       const masteredCount = Object.values(stu.progress || {}).filter(p => p && p.mastered).length;
       const pct = Math.round((masteredCount / 100) * 100);
 
@@ -2043,9 +1364,9 @@
           <div title="${mod.title} (${doneCount}/10)" class="p-1.5 rounded-lg border text-center transition ${
             completed
               ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow'
-              : 'bg-studio-900 border-studio-800 text-slate-500'
+              : 'bg-studio-900 border-studio-800 text-slate-400'
           }">
-            <div class="text-sm">${completed ? '🏅' : '🔒'}</div>
+            <div class="text-sm">${completed ? '🏅' : '🥁'}</div>
             <div class="font-mono text-[10px] font-bold">M${mod.id}</div>
             <div class="font-mono text-[9px]">${doneCount}/10</div>
           </div>
@@ -2059,12 +1380,11 @@
       const stu = getActiveStudent();
       const select = document.getElementById('select-module');
       select.innerHTML = MODULES_META.map(m => {
-        const unlocked = stu.unlockedModules.includes(m.id);
         const modFills = ALL_100_FILLS.filter(f => f.module === m.id);
         const done = modFills.filter(f => stu.progress[f.id]?.mastered).length;
         return `
-          <option value="${m.id}" ${m.id === currentModuleId ? 'selected' : ''} ${!unlocked ? 'disabled' : ''}>
-            ${unlocked ? '🟢' : '🔒 [Bloqueado]'} ${m.title} (${done}/10)
+          <option value="${m.id}" ${m.id === currentModuleId ? 'selected' : ''}>
+            🟢 ${m.title} (${done}/10)
           </option>
         `;
       }).join('');
@@ -2080,12 +1400,6 @@
 
     function onSelectModule(modIdStr) {
       const modId = Number(modIdStr);
-      const stu = getActiveStudent();
-      if (!stu.unlockedModules.includes(modId)) {
-        showToast('Este módulo ainda está bloqueado pelo seu professor.', 'warn');
-        renderModuleSelector();
-        return;
-      }
       stopPlayback();
       currentModuleId = modId;
       const firstFill = ALL_100_FILLS.find(f => f.module === currentModuleId);
@@ -2172,19 +1486,15 @@
     }
 
     function toggleMasterCurrentFill() {
-      const stu = getActiveStudent();
-      if (!stu) return;
-      if (!stu.progress) stu.progress = {};
-
-      const existing = stu.progress[currentFillId];
+      const existing = userProgress[currentFillId];
       const newMaxBpm = existing && existing.maxBpm ? Math.max(existing.maxBpm, currentBPM) : currentBPM;
 
-      stu.progress[currentFillId] = {
+      userProgress[currentFillId] = {
         mastered: true,
         maxBpm: newMaxBpm
       };
 
-      saveDatabase();
+      saveProgress();
       renderStudentHeaderAndMedals();
       renderModuleSelector();
       renderModuleFillsList();
@@ -2692,41 +2002,10 @@
     }
 
     /*************************************************************************
-     * 8. INICIALIZAÇÃO AUTOMÁTICA E SUPORTE A ?code=DRUM-XXXX NA URL
+     * 8. INICIALIZAÇÃO DIRETA (ACESSO LIVRE E IMEDIATO)
      *************************************************************************/
     window.addEventListener('DOMContentLoaded', () => {
-      // Verifica se há código de acesso direto na URL (?code=BATERA01)
-      const params = new URLSearchParams(window.location.search);
-      const urlCode = params.get('code');
-      if (urlCode) {
-        const cleanCode = urlCode.trim().toUpperCase();
-        const student = DB.students.find(s => s.code.toUpperCase() === cleanCode);
-        if (student && student.active) {
-          loginAsStudent(student);
-          return;
-        } else {
-          showToast(`Código na URL (${cleanCode}) inválido ou inativo.`, 'error');
-        }
-      }
-
-      // Restaura sessão anterior se existir
-      try {
-        const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY));
-        if (savedSession && savedSession.role === 'teacher') {
-          currentSession = savedSession;
-          openView('admin');
-          return;
-        } else if (savedSession && savedSession.role === 'student') {
-          const stu = DB.students.find(s => s.id === savedSession.studentId);
-          if (stu && stu.active) {
-            currentSession = savedSession;
-            openView('student');
-            return;
-          }
-        }
-      } catch (e) {}
-
-      openView('login');
+      initStudentStudio();
     });
   </script>
 </body>
